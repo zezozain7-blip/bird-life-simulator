@@ -536,7 +536,7 @@
     hemi.intensity=0.5+0.32*dayF; hemi.color.copy(lerpC('#556a9a','#d3ecff',dayF)); hemi.groundColor.copy(lerpC('#2a2f3f','#cfa878',dayF));
     moon.intensity=0.35*(1-dayF);
     lantern.material.color.set(dayF<0.4?'#ffd27a':'#e9d7a0');
-    var win=dayF<0.4; windowMats.forEach(function(m){ m.emissive=m.emissive||new THREE.Color(); m.emissive.set(win?'#3a3020':'#000000'); });
+    var win=dayF<0.4; windowMats.forEach(function(m){ m.emissive=m.emissive||new THREE.Color(); m.emissive.set(win?'#b98c3c':'#000000'); });
     scene.fog.near=22; scene.fog.far=75;
   }
 

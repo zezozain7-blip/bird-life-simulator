@@ -14,7 +14,7 @@ BLS.UI = (function(){
     box.appendChild(el); while(box.children.length>2) box.removeChild(box.firstChild); el._h=setTimeout(function(){ gone(el); },Math.min(dur,2200)); }
   function gone(el){ if(!el||!el.parentNode) return; el.classList.add('out'); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },220); }
   function applyLang(){ var G=Sim.G; document.documentElement.lang=G.lang; $('b-lang').textContent=G.lang==='ar'?'EN':'ع';
-    document.querySelectorAll('[data-i]').forEach(function(e){ e.textContent=T(e.getAttribute('data-i')); }); sheet.classList.toggle('rtl',G.lang==='ar'); $('nav').classList.toggle('rtl-nav',G.lang==='ar'); }
+    document.querySelectorAll('[data-i]').forEach(function(e){ e.textContent=T(e.getAttribute('data-i')); }); sheet.classList.toggle('rtl',G.lang==='ar'); var nv=$('nav')||$('bottom-nav'); if(nv) nv.classList.toggle('rtl-nav',G.lang==='ar'); }
   function ad(n){ return String(n); }
   function G_lang(){ return Sim.G.lang; }
   function timeStr(hh,mm){ var ar=G_lang()==='ar'; return (ar?'اليوم ':'D')+ad(Sim.dayNum())+' · '+ad(hh%12||12)+':'+ad((mm<10?'0':'')+mm)+' '+(ar?(hh<12?'ص':'م'):(hh<12?'AM':'PM')); }
