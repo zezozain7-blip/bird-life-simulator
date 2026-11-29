@@ -271,7 +271,8 @@
     if(SH.crop){ sph(0.12,0.14,0.13,T(C.chest),0.22,bodyY+0.12,0,TG); }
     // tail: 5 flat feathers (fan: 7)
     o.tail=new THREE.Group(); BG.add(o.tail); o.tail.position.set(-0.65*q,bodyY+0.1*q,0); var nf=SH.fan?7:5;
-    for(var tf=0;tf<nf;tf++){ var ang=(tf-(nf-1)/2)*(SH.fan?0.26:0.16); var fe=sph(0.45*q,0.09*q*0.6,SH.fan?0.1*q:0.09*q,T(tf%2?tintHex(C.tail,1.12):C.tail),-0.3*q*Math.cos(ang),0.05*q,-0.3*q*Math.sin(ang),o.tail); fe.rotation.y=ang; }
+    for(var tf=0;tf<nf;tf++){ var ang=(tf-(nf-1)/2)*(SH.fan?0.26:0.16); var fe=sph(0.6*q,0.09*q*0.8,SH.fan?0.14*q:0.13*q,T(C.tail),-0.42*q*Math.cos(ang),0.04*q,-0.42*q*Math.sin(ang),o.tail); fe.rotation.y=ang; }
+    sph(0.5*q,0.12*q,0.26*q,T(C.rump),-0.1*q,0.0,0,o.tail,false);
     o.tail.rotation.z=o.tailBase;
     // head: his round head + 5-sided cone beak + white sclera with black pupil
     BG.add(HG); HG.position.set(o.hx,bodyY+o.hy,0);
@@ -396,7 +397,7 @@
   }
   BLS.Decor3D={list:DECLIST,byKey:DEC,obstacles:decorObstacles};
 
-  var birdObjs={};
+  var birdObjs={}; window.BLS_BIRDS=birdObjs;
   function killBird(o){ dyn.remove(o.root); o.root.traverse(function(m){ if(m.isMesh&&m.geometry&&m.material===VCM) m.geometry.dispose(); }); }
   function stageK(b){ var st=Sim.stageOf(b); return st==='adult'?1:st==='juvenile'?0.76:0.52; }
   function angDiff(a,b){ var d=b-a; while(d>Math.PI) d-=6.283185; while(d<-Math.PI) d+=6.283185; return d; }
@@ -423,6 +424,7 @@
     else if(st==='coo'){ chest=1.18; headFwd=0.5+0.5*Math.sin(t*5); }
     var landing=(!fly&&o.wasFly&&o.landT>0);
     if(fly) o.landT=0.5; else if(o.landT>0) o.landT-=dt;
+    if(fly&&!o.wasFly&&o.py<0.25) o.hopT=0.32;
     if(fly&&!o.wasFly&&o.py<0.25) spawn('dust',o.px,0.08,o.pz,2,{s:0.5,vy:0.25,vx:0.5,g:-0.1,life:0.7,sp:0.25});
     if(!fly&&o.wasFly&&o.py<0.3) spawn('dust',o.px,0.08,o.pz,3,{s:0.55,vy:0.3,vx:0.6,g:-0.1,life:0.8,sp:0.3});
     o.wasFly=fly;
@@ -439,14 +441,15 @@
     var br=1+0.018*Math.sin(t*2.3*o.tempo+o.id);
     var ys=-0.2*o.crouch*(o.legs[0].userData.len/0.2);
     var walkBob=o.legA>0.05?Math.abs(Math.sin(o.step))*0.018*o.legA:0;
-    o.bodyG.position.y=ys+walkBob-(fly?0:0);
+    var hop=0; if(o.hopT>0){ o.hopT-=dt; var hp=1-Math.max(0,o.hopT)/0.32; if(hp<0.3){ ys-=0.06*Math.sin(hp/0.3*1.57); } else { hop=0.16*Math.sin((hp-0.3)/0.7*3.14); } }
+    o.bodyG.position.y=ys+walkBob+hop;
     o.tg.scale.set(1+(o.chestK-1)*0.6,br*(1-0.25*o.crouch),1+0.18*o.crouch);
     R.rotation.set(0,0,0); R.rotation.y=o.yaw; 
     o.bodyG.rotation.z=o.pitch+ (o.headDown*0.15); o.bodyG.rotation.x=Math.max(-0.5,Math.min(0.5,-o.yawRate*0.04))*(fly?1.4:0.2);
     o.tailYaw+=((-o.yawRate*0.05)-o.tailYaw)*Math.min(1,dt*6); o.tail.rotation.y=Math.max(-0.5,Math.min(0.5,o.tailYaw)); o.tail.rotation.z=o.tailBase+(fly?0.15+Math.max(0,-o.pitch)*0.3:0)+o.crouch*0.25;
     // head: walk bob, peck, preen, coo
     var hb=(o.legA>0.05)?Math.sin(o.step*1.0)*0.035*o.legA:0;
-    o.headG.position.set(o.hx+hb+headFwd*0.04+o.headDown*0.05,o.bodyY+o.hy-o.headDown*0.2-o.crouch*0.1,0);
+    o.headG.position.set(o.hx+hb+headFwd*0.04+o.headDown*0.1,o.bodyY+o.hy-o.headDown*0.3-o.crouch*0.1,0);
     o.headG.rotation.z=-o.headDown*1.0; var lk=(!headSide&&!fly&&!nest&&st!=='eat'&&st!=='peck'&&st!=='drink')?Math.max(0,Math.sin((t+o.look)*0.7))*Math.sin((t+o.look)*2.6)*0.6:0; o.headG.rotation.y=headSide?Math.sin(t*1.8+o.id)*0.9:lk; o.headG.rotation.x=headSide?0.25*Math.sin(t*3):0;
     R.position.set(nx,ny,nz);
   }
