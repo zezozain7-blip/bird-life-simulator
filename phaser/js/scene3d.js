@@ -17,7 +17,8 @@
   function mat(col,o){ var k=col+(o?JSON.stringify(o):''); if(mats[k]) return mats[k]; var p={color:col}; if(o) for(var q in o) p[q]=o[q]; var m=new THREE.MeshLambertMaterial(p); mats[k]=m; return m; }
   function geo(n,f){ return geos[n]||(geos[n]=f()); }
   var GB=function(){ return geo('box',function(){ return new THREE.BoxGeometry(1,1,1); }); };
-  var GS=function(){ return geo('sph',function(){ return new THREE.SphereGeometry(1,14,10); }); };
+  var LOWSPH=false;
+  var GS=function(){ return LOWSPH?geo('sphL',function(){ return new THREE.SphereGeometry(1,9,6); }):geo('sph',function(){ return new THREE.SphereGeometry(1,14,10); }); };
   var GC=function(){ return geo('cyl',function(){ return new THREE.CylinderGeometry(1,1,1,14); }); };
   var GK=function(){ return geo('cone',function(){ return new THREE.ConeGeometry(1,1,10); }); };
   function put(m,x,y,z,par,cast,recv){ m.position.set(x,y,z); m.castShadow=cast!==false; m.receiveShadow=recv!==false; (par||world).add(m); return m; }
@@ -239,7 +240,8 @@
   function tintHex(h,k){ var n=parseInt(h.slice(1),16), r=(n>>16)&255,g=(n>>8)&255,b=n&255; r=Math.min(255,Math.max(0,Math.round(r*k))); g=Math.min(255,Math.max(0,Math.round(g*k))); b=Math.min(255,Math.max(0,Math.round(b*k))); return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1); }
   // breed shape table: body scale, leg length, head offsets, upright stance, tail base angle
   var BSHAPE={baladi:{},homer:{sc:0.95,slim:1},roller:{sc:0.9},swallow:{},nun:{sc:0.95},helmet:{sc:0.95},king:{sc:1.18,heavy:1},fantail:{up:1,fan:1,puff:1},magpie:{sc:0.98,slim:1},maltese:{tall:1,slim:1},pouter:{up:1,crop:1,tall:0.5},trumpet:{sc:1.05,puff:1},jacobin:{},roman:{sc:1.12,heavy:1,short:1}};
-  function makeBird(b){
+  function makeBird(b){ LOWSPH=true; try{ return makeBird0(b); } finally { LOWSPH=false; } }
+  function makeBird0(b){
     var br=Gen.breedOf(b.g), col=Gen.phenoColor(b.g), pat=Gen.phenoPattern(b.g), B=(BLS.BREEDS&&BLS.BREEDS[br])||{}, SH=BSHAPE[br]||{}, F=B.f||[];
     function has(f){ return F.indexOf(f)>=0; }
     var P=PAL[col]||PAL.G, M=PAL[col==='W'?'G':col]||PAL.G, Wt=PAL.W;
@@ -575,12 +577,12 @@
   function init(){
     var mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
     renderer=new THREE.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance',alpha:false});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.5:2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.5:2)); window.BLS_RENDERER=renderer;
     renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.domElement.id='game3d'; renderer.domElement.style.cssText='position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0';
     var old=document.getElementById('game'); if(old) old.style.display='none';
     document.body.insertBefore(renderer.domElement,document.body.firstChild);
-    scene=new THREE.Scene(); scene.background=new THREE.Color('#86cdf2'); scene.fog=new THREE.Fog('#86cdf2',26,80);
+    scene=new THREE.Scene(); scene.background=new THREE.Color('#86cdf2'); scene.fog=new THREE.Fog('#86cdf2',26,80); window.BLS_SCENE=scene;
     camera=new THREE.PerspectiveCamera(FOV,W/H,0.5,140);
     hemi=new THREE.HemisphereLight('#d3ecff','#cfa878',0.95); scene.add(hemi);
     sun=new THREE.DirectionalLight('#fff1d6',1.05); sun.castShadow=true; sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048); var sc=sun.shadow.camera; sc.left=-11; sc.right=11; sc.top=10; sc.bottom=-10; sc.near=1; sc.far=70; sun.shadow.bias=-0.0006; sun.shadow.radius=2.5; sun.shadow.normalBias=0.03; scene.add(sun); scene.add(sun.target);
