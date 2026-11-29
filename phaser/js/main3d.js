@@ -32,7 +32,7 @@
     var G=Sim.G, L=BLS.LAYOUT, o=BLS.OBST.slice().concat(BLS.Decor3D.obstacles());
     var ft=Math.min(G.fTier||0,4), fl=[L.feeder].concat(G.xf||[]); fl.forEach(function(p){ o.push({x:p.x,y:p.y,r:0.4+0.05*ft}); });
     (G.xw?[L.water].concat(G.xw):[L.water]).forEach(function(p){ o.push({x:p.x,y:p.y,r:0.4}); });
-    o.push({x:9.3,y:3.9,r:0.58});
+    (BLS.Scene.statObstacles?BLS.Scene.statObstacles():[]).forEach(function(q){ o.push(q); });
     (G.perches||[]).forEach(function(q){ var sp=L.perchSpots[q]; if(sp) o.push({x:sp[0],y:sp[1],r:0.3}); });
     return o;
   }

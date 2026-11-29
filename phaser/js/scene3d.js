@@ -40,6 +40,14 @@
   var OBSTX=null, nestG=[], nestDoor=[], nestStraw=[], eggPool=[], feedG=[], waterG=[], perchG=[], dirtI, barrelG, barrelFill, aviaryG, selRing, lantern, tankMeshes=[], cloudG=[], windowMats=[];
   var NEST_Y=[0.45,1.35], NX=[1.75,2.8,3.85,4.9];
   var BARREL={x:3.9,z:9.3};
+  // ---------- movable environment props: each is built once (code only), merged into ONE mesh, and offset from its home spot.
+  // sim coords: x = depth (scene z), y = lateral (scene x). Saved as G.mv = {key:[x,y]}.
+  var STAT=[];
+  function stat(k,ar,sx,sz,r,h,fn){ var tmp=new THREE.Group(), w0=world; world=tmp; try{ fn(); } finally { world=w0; } var g=mergeDeep(tmp); scene.add(g); STAT.push({k:k,ar:ar,ox:sz,oy:sx,x:sz,y:sx,r:r,h:h,g:g}); }
+  function mv(k,ar,sx,sz,r,h,fn){ stat(k,ar,sx,sz,r,h,fn); }
+  function syncStat(G){ var M=G&&G.mv||{}; STAT.forEach(function(s){ var p=M[s.k]; s.x=p?p[0]:s.ox; s.y=p?p[1]:s.oy; var E=window.BLS_EDIT, lift=(E&&E.on&&E.drag&&E.drag.id==='s_'+s.k)?0.22:0;
+      if(s.abs) s.g.position.set(s.y,lift,s.x); else s.g.position.set(s.y-s.oy,lift,s.x-s.ox); }); }
+  function statObstacles(){ return STAT.map(function(s){ return {x:s.x,y:s.y,r:Math.min(s.r,s.k.indexOf('planter')===0?0.9:s.r)}; }); }
   function buildWorld(){
     world=new THREE.Group(); scene.add(world);
     var pave=texPave(); pave.repeat.set(18,13); var brick=texBrick(), roofT=texRoof(), woodT=texWood();
@@ -74,10 +82,10 @@
     // vine on the roof edge
     for(var v=0;v<10;v++){ sph(0.2+rnd()*0.12,0.14,0.18,v%2?'#4aa04a':'#5cb85c',0.7+v*0.45,2.68,3.0+rnd()*0.1,world,false); }
     // water tank (grey drum on a stand) + planters, as in the 2D yard
-    var td=cyl(0.5,0.9,'#aeb8c4',9.0,1.2,1.6,world); for(var lg=0;lg<4;lg++){ box(0.05,0.8,0.05,'#6a7480',9.0+((lg%2)?0.38:-0.38),0.4,1.6+((lg>1)?0.38:-0.38)); } cyl(0.52,0.06,'#8a96a4',9.0,1.67,1.6);
+    stat('tank','تانك المية',9.0,1.6,0.7,1.8,function(){ var td=cyl(0.5,0.9,'#aeb8c4',9.0,1.2,1.6,world); for(var lg=0;lg<4;lg++){ box(0.05,0.8,0.05,'#6a7480',9.0+((lg%2)?0.38:-0.38),0.4,1.6+((lg>1)?0.38:-0.38)); } cyl(0.52,0.06,'#8a96a4',9.0,1.67,1.6); });
     // planter bed, right front
-    box(7.8,0.35,1.3,'#9d6a3c',12.0,0.18,10.9); box(7.4,0.05,0.95,'#5a3a22',12.0,0.37,10.9,world,false);
-    for(var b=0;b<16;b++){ var bx=8.5+b*0.46, bc=['#4aa04a','#5cb85c','#3f9040'][b%3]; sph(0.28,0.24+hash(b)*0.12,0.26,bc,bx,0.55,10.9+(b%2?0.18:-0.12)); if(b%3===0) sph(0.07,0.07,0.07,['#ff6a6a','#ffd45e','#fff','#ff9a3d'][b%4],bx+0.1,0.82+hash(b+9)*0.1,10.95+(b%2?0.3:-0.05),world,false); }
+    [0,1,2].forEach(function(n){ var cx=9.4+n*2.6; stat('planter'+n,'حوض زرع '+(n+1),cx,10.9,1.1,1.0,function(){ box(2.5,0.35,1.3,'#9d6a3c',cx,0.18,10.9); box(2.3,0.05,0.95,'#5a3a22',cx,0.37,10.9,world,false); for(var b=0;b<5;b++){ var bx=cx-1.0+b*0.5, bc=['#4aa04a','#5cb85c','#3f9040'][b%3]; sph(0.28,0.24+hash(b+n*5)*0.12,0.26,bc,bx,0.55,10.9+(b%2?0.18:-0.12)); if(b%2===0) sph(0.07,0.07,0.07,['#ff6a6a','#ffd45e','#fff','#ff9a3d'][(b+n)%4],bx+0.1,0.82+hash(b+9)*0.1,10.95+(b%2?0.3:-0.05),world,false); } }); });
+
     // pots and palms
     function pot(x,z,s){ cyl(0.26*s,0.36*s,'#c8683c',x,0.18*s,z); cyl(0.3*s,0.06*s,'#d9794a',x,0.38*s,z); sph(0.25*s,0.22*s,0.25*s,'#5cb85c',x,0.55*s,z); }
     // aviary cage (right back): frame + translucent panels
@@ -168,13 +176,16 @@
     box(220,0.5,220,'#b9a07e',8,-9.25,0,world,false);
     for(var q=0;q<18;q++){ var ang=q/18*6.283, rr=24+hash(q)*10, bh=4+hash(q+3)*6; if(Math.sin(ang)>0.55&&false) continue; box(3+hash(q+7)*3,bh+8,3+hash(q+9)*3,['#e8c9a0','#d9a77a','#f0d8b4','#cfa07a'][q%4],8+Math.cos(ang)*rr*1.3,bh/2-4.5,6+Math.sin(ang)*rr*0.9+ (Math.sin(ang)>0?6:0)); }
     // trees, palms, bushes (reference-style: chunky, saturated, flowers)
-    palm(15.8,2.2,3.8,0.1); palm(-0.1,8.4,3.2,-0.1); palm(16.2,9.6,3.0,0.1); palm(17.8,5.6,3.4,-0.08); fanpalm(0.4,3.2,1.5); fanpalm(14.2,1.3,1.7);
-    tree(-2.6,2.2,2.1,'#5cb85c','#3f9040','#ff9ab0'); tree(19.6,-0.6,2.5,'#4aa04a','#6cc86c',null); tree(-2.8,10.5,1.9,'#6cc86c','#4aa04a','#ffd45e'); tree(20.5,8.0,2.2,'#e8458a','#ff7aa8','#fff0a0'); tree(4.6,0.4,1.7,'#5cb85c','#4aa04a','#ff7a7a');
-    cypress(1.2,12.4,2.6,'#2f7a4a','#3f9a5a'); cypress(8.6,12.5,2.2,'#2f7a4a','#3f9a5a'); cypress(17.2,12.3,2.8,'#2f7a4a','#3f9a5a'); cypress(-1.6,6.2,2.4,'#2f7a4a','#3f9a5a');
-    bush(7.6,1.1,1.0,'#4aa04a','#5cb85c','#ff9ab0'); bush(9.4,1.15,0.9,'#5cb85c','#4aa04a',null); bush(11.2,1.1,1.1,'#4aa04a','#6cc86c','#ffd45e'); bush(0.7,1.2,1.0,'#5cb85c','#4aa04a','#fff'); bush(16.1,11.4,1.0,'#4aa04a','#5cb85c','#ff9ab0'); bush(0.5,12.2,1.1,'#5cb85c','#6cc86c','#ffd45e');
+    mv('palm1','نخلة',15.8,2.2,0.5,4.3,function(){ palm(15.8,2.2,3.8,0.1); }); mv('palm2','نخلة',-0.1,8.4,0.5,3.8,function(){ palm(-0.1,8.4,3.2,-0.1); }); mv('palm3','نخلة',16.2,9.6,0.5,3.6,function(){ palm(16.2,9.6,3.0,0.1); }); palm(17.8,5.6,3.4,-0.08); mv('fan1','نخلة مروحية',0.4,3.2,0.6,2.2,function(){ fanpalm(0.4,3.2,1.5); }); mv('fan2','نخلة مروحية',14.2,1.3,0.6,2.4,function(){ fanpalm(14.2,1.3,1.7); });
+    tree(-2.6,2.2,2.1,'#5cb85c','#3f9040','#ff9ab0'); tree(19.6,-0.6,2.5,'#4aa04a','#6cc86c',null); tree(-2.8,10.5,1.9,'#6cc86c','#4aa04a','#ffd45e'); tree(20.5,8.0,2.2,'#e8458a','#ff7aa8','#fff0a0'); mv('tree1','شجرة',4.6,0.4,0.8,3.2,function(){ tree(4.6,0.4,1.7,'#5cb85c','#4aa04a','#ff7a7a'); });
+    mv('cyp1','سرو',1.2,12.4,0.5,3.0,function(){ cypress(1.2,12.4,2.6,'#2f7a4a','#3f9a5a'); }); mv('cyp2','سرو',8.6,12.5,0.5,2.6,function(){ cypress(8.6,12.5,2.2,'#2f7a4a','#3f9a5a'); }); cypress(17.2,12.3,2.8,'#2f7a4a','#3f9a5a'); cypress(-1.6,6.2,2.4,'#2f7a4a','#3f9a5a');
+    mv('bush0','شجيرة',7.6,1.1,0.45,0.9,function(){ bush(7.6,1.1,1.0,'#4aa04a','#5cb85c','#ff9ab0'); }); mv('bush1','شجيرة',9.4,1.15,0.45,0.9,function(){ bush(9.4,1.15,0.9,'#5cb85c','#4aa04a',null); }); mv('bush2','شجيرة',11.2,1.1,0.45,0.9,function(){ bush(11.2,1.1,1.1,'#4aa04a','#6cc86c','#ffd45e'); }); mv('bush3','شجيرة',0.7,1.2,0.45,0.9,function(){ bush(0.7,1.2,1.0,'#5cb85c','#4aa04a','#fff'); }); mv('bush4','شجيرة',16.1,11.4,0.45,0.9,function(){ bush(16.1,11.4,1.0,'#4aa04a','#5cb85c','#ff9ab0'); }); mv('bush5','شجيرة',0.5,12.2,0.45,0.9,function(){ bush(0.5,12.2,1.1,'#5cb85c','#6cc86c','#ffd45e'); });
     // clay jar (zeer) on its stand near the tank, stair house with a door and a tank, rug + tea corner, crates and sacks, laundry lines
+    stat('stairs','بيت السلم',15.0,8.0,1.5,3.4,function(){
     box(2.3,2.5,2.2,'#e5c79a',15.0,1.25,8.0); box(2.45,0.14,2.35,'#e9d7b6',15.0,2.55,8.0); box(0.7,1.5,0.06,'#4a8a9a',14.3,0.75,6.88); box(0.5,0.5,0.05,'#4a3a2a',15.7,1.6,6.88); box(0.62,0.06,0.2,'#c9753f',15.7,1.9,6.84);
     cyl(0.42,0.7,'#8793a3',15.5,2.95,8.4); box(0.9,0.05,0.9,'#6a7480',15.5,2.62,8.4);
+    });
+
     // (all loose decoration was removed from the starting roof: it is bought in the shop and placed with the move mode)
     // neighbouring rooftops (left, right, front-left) with their own props
     neighborRoof(-6.6,-1.8,2.4,9.4,-0.4,'#d9b88a',1); neighborRoof(17.8,23.2,1.0,8.6,-0.6,'#cfa07a',2); neighborRoof(-6.0,3.0,15.0,19.5,-1.4,'#e0c8a0',3); neighborRoof(10.0,19.5,15.5,20.0,-1.6,'#d9a77a',4);
@@ -209,7 +220,7 @@
     for(var tk=0;tk<5;tk++) box(0.12,0.015,0.03,'#f4f0e0',0.2,0.15+tk*0.18,0.54,barrelG,false);
     box(0.5,0.22,0.03,'#f0c040',0,0.98,0.2,barrelG,false).rotation.x=-1.0;
     var bgg=mkGauge(); bgg.position.set(0,1.55,0); bgg.scale.set(1.15,0.46,1); barrelG.add(bgg); barrelG.userData.gauge=bgg;
-    barrelG.traverse(function(o){ if(o.isMesh||o.isSprite) o.userData.pick='sacks'; }); barrelG.position.set(BARREL.x,0,BARREL.z); dyn.add(barrelG);
+    barrelG.traverse(function(o){ if(o.isMesh||o.isSprite) o.userData.pick='sacks'; }); barrelG.position.set(BARREL.x,0,BARREL.z); dyn.add(barrelG); STAT.push({k:'barrel',ar:'برميل العلف',ox:9.3,oy:3.9,x:9.3,y:3.9,r:0.62,h:1.6,g:barrelG,abs:true});
     for(var e=0;e<14;e++){ var eg=sph(0.085,0.11,0.085,'#fff6dc',0,0,0,dyn,true); eg.visible=false; eggPool.push(eg); }
     dirtI=new THREE.InstancedMesh(new THREE.CircleGeometry(0.1,6),new THREE.MeshLambertMaterial({color:'#8a7f66'}),48); dirtI.rotation.x=-Math.PI/2; dirtI.count=0; dyn.add(dirtI);
     selRing=new THREE.Mesh(new THREE.RingGeometry(0.33,0.44,28),new THREE.MeshBasicMaterial({color:'#ffe27a',side:THREE.DoubleSide,transparent:true,opacity:0.9,depthWrite:false})); selRing.rotation.x=-Math.PI/2; selRing.visible=false; dyn.add(selRing);
@@ -482,7 +493,7 @@
     Object.keys(birdObjs).forEach(function(id){ if(!seen[id]){ killBird(birdObjs[id]); delete birdObjs[id]; } });
     // selection ring
     var sb=sel>=0?Sim.bird(sel):null; selRing.visible=!!sb; if(sb){ selRing.position.set(sb.y,0.03,sb.x); var pulse=1+0.06*Math.sin(t*5); selRing.scale.set(pulse,pulse,1); }
-    syncProps(G,t); syncDecor(G); editRings(); weather(G,dt); stepParts(dt);
+    syncProps(G,t); syncDecor(G); syncStat(G); editRings(); weather(G,dt); stepParts(dt);
     cloudG.forEach(function(g){ g.position.x+=g.userData.sp*dt; if(g.position.x>40) g.position.x=-40; g.updateMatrix(); });
     // couples that coo show hearts now and then (same rule as the 2D scene)
     G.birds.forEach(function(b){ if(b.st==='coo'&&Math.random()<dt*1.2) spawn('heart',b.y,b.z+0.8,b.x,1,{s:0.35,vy:0.8,life:1.5}); });
@@ -549,7 +560,7 @@
   function restore(){ if(home){ cam.tx=home.x; cam.ty=home.y; cam.tz=home.z; home=null; } follow=false; }
   function center(){ home=null; cam.tx=4.8; cam.ty=5.6; cam.tz=1; CS.gyaw=0; CS.gpitch=0.84; follow=false; }
   function watchSky(){ home=null; follow=false; cam.tx=6.5; cam.ty=3.0; cam.tz=0.8; CS.gpitch=0.3; setTimeout(function(){ CS.gpitch=0.84; },6000); }
-  BLS.OBST=OBST; BLS.Scene={ Port2:null, init:init, frame:frame, rebuild:function(){}, restore:restore, fx:fx, watchSky:watchSky, focus:focus, center:center, cam:cam, fitZoom:function(){ return 1; },
+  BLS.OBST=OBST; BLS.Scene={ statics:STAT, statObstacles:statObstacles, Port2:null, init:init, frame:frame, rebuild:function(){}, restore:restore, fx:fx, watchSky:watchSky, focus:focus, center:center, cam:cam, fitZoom:function(){ return 1; },
     select:function(id){ sel=id; if(id<0) follow=false; }, setFollow:function(v){ follow=v; }, isFollow:function(){ return follow; }, get sel(){ return sel; },
     toScreen:toScreen, pick:pick, gridAt:gridAt, particles:function(){ return {live:pool.length,cap:120,spawn:function(){}}; }, stats:stats, is3D:true, camState:CS };
   // 2D particle burst of the old scene is not used in 3D; keep the DOM effects (coins, level card)

@@ -4,6 +4,8 @@
   function ar(){ var g=Sim.G; return !g||(g.lang||'ar')==='ar'; }
   function tx(a,e){ return ar()?a:e; }
   function $(i){ return document.getElementById(i); }
+  // tidy starting layout for the 3D build only (zones: feeding right, water left, perches in the middle strip); a saved layout overrides it
+  (function(){ var L=BLS.LAYOUT; L.feeder.x=9.8; L.feeder.y=5.4; L.water.x=4.6; L.water.y=6.9; L.feederSlots=[{x:9.8,y:6.9},{x:8.3,y:5.4},{x:8.3,y:6.9}]; L.waterSlots=[{x:4.6,y:5.4},{x:4.6,y:8.4},{x:6.0,y:6.9}]; L.perchSpots=[[7.2,4.4],[7.2,7.0],[5.2,9.6],[4.2,4.3]]; })();
   var DEF={f:[L.feeder.x,L.feeder.y], w:[L.water.x,L.water.y], p:L.perchSpots.map(function(s){ return [s[0],s[1]]; })};
   var E={on:false,sel:null,drag:null};
   // ---- targets: main feeder/drinker (layout), bought extra units (stored on the unit), owned perches (layout slots)
@@ -16,22 +18,23 @@
     (G.perches||[]).forEach(function(pi){ var s=L.perchSpots[pi]; t.push({id:'p'+pi,x:s[0],y:s[1],set:function(x,y){ s[0]=x; s[1]=y; }}); });
     t.forEach(function(q){ q.r=0.6; });
     var D3=BLS.Decor3D; (G.d3||[]).forEach(function(d){ var T=D3&&D3.byKey[d.k]; t.push({id:'d'+d.id,decor:d,x:d.x,y:d.y,r:(T&&T.r)||0.5,set:function(x,y){ d.x=x; d.y=y; }}); });
+    var SS=BLS.Scene.statics||[]; SS.forEach(function(q){ t.push({id:'s_'+q.k,stat:q,x:q.x,y:q.y,r:q.r,h:q.h,set:function(x,y){ G.mv=G.mv||{}; G.mv[q.k]=[x,y]; q.x=x; q.y=y; }}); });
     return t;
   }
   // ---- bounds: inside the walkable floor with a margin, clear of nests (x<2.9), sacks, aviary; not on top of another item
   // decor can go anywhere on the roof slab except the loft block, aviary, stair house, tank and planter bed
   function okDecor(x,y,self,r){
-    if(x<1.2||x>12.2||y<0.4||y>16.4) return false;
+    if(x<0.3||x>12.4||y<-0.3||y>16.6) return false;
     function R(x0,x1,y0,y1){ return x>x0-r&&x<x1+r&&y>y0-r&&y<y1+r; }
-    if(R(0,3.4,0.4,6.3)||R(2.9,5.4,12.0,16.2)||R(6.8,9.2,13.7,16.4)||R(0.8,2.4,8.3,9.7)||R(10.1,11.8,7.9,16.2)) return false;
-    var ts=targets(); for(var i=0;i<ts.length;i++){ if(ts[i].id===self) continue; var q=ts[i]; var lim=(q.decor?Math.min(q.r,0.7):q.r)+Math.min(r,0.7)-0.15; if(Math.hypot(q.x-x,q.y-y)<Math.max(0.4,lim)) return false; }
+    if(R(0,3.4,0.4,6.3)||R(2.9,5.4,12.0,16.2)) return false;
+    var ts=targets(); for(var i=0;i<ts.length;i++){ if(ts[i].id===self) continue; var q=ts[i]; var lim=(q.stat?q.r*0.8:q.decor?Math.min(q.r,0.7):q.r)+Math.min(r,0.7)-0.15; if(Math.hypot(q.x-x,q.y-y)<Math.max(0.4,lim)) return false; }
     return true;
   }
   function okSpot(x,y,self){
-    if(self&&self[0]==='d'){ var tt=targets().filter(function(q){ return q.id===self; })[0]; return okDecor(x,y,self,tt?tt.r:0.5); }
+    if(self&&(self[0]==='d'||self.indexOf('s_')===0)){ var tt=targets().filter(function(q){ return q.id===self; })[0]; return okDecor(x,y,self,tt?tt.r:0.5); }
     var m=0.35; if(!(L.walkable(x,y)&&L.walkable(x+m,y)&&L.walkable(x-m,y)&&L.walkable(x,y+m)&&L.walkable(x,y-m))) return false;
     if(x<3.4||x>11.1||y<3.8) return false;
-    var ts=targets(); for(var i=0;i<ts.length;i++){ if(ts[i].id===self) continue; if(Math.hypot(ts[i].x-x,ts[i].y-y)<(ts[i].decor?ts[i].r+0.55:1.5)) return false; }
+    var ts=targets(); for(var i=0;i<ts.length;i++){ if(ts[i].id===self) continue; if(Math.hypot(ts[i].x-x,ts[i].y-y)<((ts[i].decor||ts[i].stat)?ts[i].r*0.8+0.55:1.5)) return false; }
     return true;
   }
   function savePos(){ var G=Sim.G; if(!G) return; var p={}; G.pos={f:[L.feeder.x,L.feeder.y],w:[L.water.x,L.water.y],p:{}}; (G.perches||[]).forEach(function(pi){ G.pos.p[pi]=[L.perchSpots[pi][0],L.perchSpots[pi][1]]; }); Sim.save(); }
@@ -43,7 +46,7 @@
     if(p.p) Object.keys(p.p).forEach(function(k){ var s=L.perchSpots[+k]; if(s&&good(p.p[k])){ s[0]=p.p[k][0]; s[1]=p.p[k][1]; } });
   }
   function reset(){
-    var G=Sim.G; delete G.pos; applyPos(null);
+    var G=Sim.G; delete G.pos; delete G.mv; applyPos(null);
     (G.xf||[]).forEach(function(u,i){ var s=L.feederSlots[i]; if(s){ u.x=s.x; u.y=s.y; } }); (G.xw||[]).forEach(function(u,i){ var s=L.waterSlots[i]; if(s){ u.x=s.x; u.y=s.y; } });
   }
   function snap(){ var o={}; targets().forEach(function(t){ o[t.id]=[t.x,t.y]; }); return o; }
@@ -52,7 +55,7 @@
   // green footprint = valid, red = invalid. An invalid drop flashes red and returns to the last valid spot.
   var S0=null, undo=[], flash=null, rsT=0;
   function SN(v){ return Math.round(v*2)/2; }
-  function hit(sx,sy){ var S=BLS.Scene, best=null, bd=1e9, z=S.cam.z; targets().forEach(function(t){ var p=S.toScreen(t.x,t.y,0), d=Math.hypot(p[0]-sx,(p[1]-sy)*1.6); if(d<(t.decor?Math.max(30,t.r*36):46)*z+8&&d<bd){ bd=d; best=t; } }); return best; }
+  function hit(sx,sy){ var S=BLS.Scene, best=null, bd=1e9, z=S.cam.z; targets().forEach(function(t){ var p=S.toScreen(t.x,t.y,0), d=Math.hypot(p[0]-sx,(p[1]-sy)*1.6); if(t.h){ var p2=S.toScreen(t.x,t.y,t.h*0.55), d2=Math.hypot(p2[0]-sx,p2[1]-sy)*0.8; if(d2<d) d=d2; } if(d<((t.decor||t.stat)?Math.max(34,t.r*40):46)*z+8&&d<bd){ bd=d; best=t; } }); return best; }
   function dock(){ var sd=targets().filter(function(q){ return q.id===E.sel; })[0]; var rb=$('ed-rot'), sb=$('ed-sell'); if(rb) rb.style.display=(sd&&sd.decor)?'':'none'; if(sb) sb.style.display=(sd&&sd.decor)?'':'none';  var s=$('ed-save'); if(s) s.disabled=!!(E.drag&&E.drag.bad); var u=$('ed-undo'); if(u) u.disabled=!undo.length; }
   window.addEventListener('pointerdown',function(e){
     if(!E.on||!e.target||e.target.tagName!=='CANVAS') return;
@@ -62,7 +65,7 @@
   window.addEventListener('pointermove',function(e){
     if(!E.drag||e.pointerId!==E.drag.pid) return; e.stopPropagation(); e.preventDefault();
     var g=BLS.Scene.gridAt(e.clientX,e.clientY), nx=SN(g.x+E.drag.dx), ny=SN(g.y+E.drag.dy), t=targets().filter(function(q){ return q.id===E.drag.id; })[0]; if(!t) return;
-    nx=Math.max(0,Math.min(14,nx)); ny=Math.max(0,Math.min(t.decor?17:14,ny)); t.set(nx,ny); var ok=okSpot(nx,ny,t.id); E.drag.bad=!ok; if(ok) E.drag.last=[nx,ny]; dock();
+    nx=Math.max(0,Math.min(14,nx)); ny=Math.max(t.stat?-0.3:0,Math.min((t.decor||t.stat)?17:14,ny)); t.set(nx,ny); var ok=okSpot(nx,ny,t.id); E.drag.bad=!ok; if(ok) E.drag.last=[nx,ny]; dock();
   },true);
   function end(e){
     if(!E.drag||e.pointerId!==E.drag.pid) return; e.stopPropagation(); var d=E.drag; E.drag=null;
@@ -116,16 +119,31 @@
     if(!want){ savePos(); close(); return; }
     E.on=true; E.sel=null; E.drag=null; S0=snap(); undo=[]; document.body.classList.add('ed30');
     var t=document.createElement('div'); t.id='ed30t'; t.dir=ar()?'rtl':'ltr'; t.innerHTML='<b style="flex:1">✋ '+tx('تحريك الأدوات','Move items')+'</b><button id="ed-rot" style="display:none">↻ '+tx('لف','Turn')+'</button><button id="ed-sell" style="display:none">🗑 '+tx('بيع','Sell')+'</button><button id="ed-undo" disabled>↶ '+tx('تراجع','Undo')+'</button>';
-    var d=document.createElement('div'); d.id='ed30d'; d.dir=ar()?'rtl':'ltr'; d.innerHTML='<button id="ed-save">✔ '+tx('حفظ','Save')+'</button><button id="ed-cancel">✖ '+tx('إلغاء','Cancel')+'</button><button id="ed-reset">↺ '+tx('الأصلي','Reset')+'</button>';
+    var d=document.createElement('div'); d.id='ed30d'; d.dir=ar()?'rtl':'ltr'; d.innerHTML='<button id="ed-save">✔ '+tx('حفظ','Save')+'</button><button id="ed-cancel">✖ '+tx('إلغاء','Cancel')+'</button><button id="ed-reset">↺ '+tx('الأصلي','Reset')+'</button><button id="ed-auto">🧹 '+tx('ترتيب تلقائي','Auto-arrange')+'</button>';
     document.body.appendChild(t); document.body.appendChild(d);
     $('ed-rot').onclick=function(){ var t=targets().filter(function(q){ return q.id===E.sel; })[0]; if(t&&t.decor){ t.decor.rot=((t.decor.rot||0)+Math.PI/4)%(Math.PI*2); } };
     var sellT=0; $('ed-sell').onclick=function(){ var t=targets().filter(function(q){ return q.id===E.sel; })[0]; if(!t||!t.decor) return; var b=$('ed-sell'); if(Date.now()>sellT){ sellT=Date.now()+3000; b.textContent=tx('اضغط تاني للبيع','Tap again'); setTimeout(function(){ if(b) b.textContent='🗑 '+tx('بيع','Sell'); },3100); return; } var T=BLS.Decor3D.byKey[t.decor.k], back=Math.round((T?T.p:0)*0.5); Sim.G.coins+=back; Sim.G.d3=Sim.G.d3.filter(function(q){ return q!==t.decor; }); E.sel=null; S0=snap(); Sim.emit('toast','🪙 +'+back+' '+tx('(بيع بنص السعر)','(sold at half price)')); b.textContent='🗑 '+tx('بيع','Sell'); BLS.UI.hud&&BLS.UI.hud(); dock(); };
+    $('ed-auto').onclick=function(){ autoArrange(); };
     $('ed-undo').onclick=function(){ var s=undo.pop(); if(s) restore(s); dock(); };
     $('ed-save').onclick=function(){ if(E.drag&&E.drag.bad) return; savePos(); close(); Sim.emit('toast','✔ '+tx('اتحفظت الأماكن','Positions saved')); };
     $('ed-cancel').onclick=function(){ restore(S0); close(); };
     $('ed-reset').onclick=function(){ var b=$('ed-reset'); if(Date.now()<rsT){ rsT=0; undo.push(snap()); reset(); b.textContent='↺ '+tx('الأصلي','Reset'); dock(); Sim.emit('toast','↺ '+tx('رجّعت الأماكن الأصلية (اضغط حفظ)','Defaults restored (press Save)')); } else { rsT=Date.now()+3000; b.textContent=tx('اضغط تاني للتأكيد','Tap again to confirm'); setTimeout(function(){ if(Date.now()>=rsT){ rsT=0; var r=$('ed-reset'); if(r) r.textContent='↺ '+tx('الأصلي','Reset'); } },3100); } };
     if(BLS.Scene.rebuild) BLS.Scene.rebuild();
   }
+
+  // ---- auto-arrange: puts everything back into a tidy layout by zones (feeding right, water left, perches in the middle strip,
+  // environment props at their home spots along the edges, shop decor in the free lounge area, towers along the right edge).
+  var ZONE={ f:[[9.8,5.4],[9.8,6.9],[8.3,5.4],[8.3,6.9]], w:[[4.6,6.9],[4.6,5.4],[4.6,8.4],[6.0,6.9]], p:[[7.2,4.4],[7.2,7.0],[5.2,9.6],[4.2,4.3]] };
+  function nearestOk(id,px,py){ for(var rr=0;rr<=8;rr+=0.5){ var best=null,bd=1e9; for(var dx=-rr;dx<=rr;dx+=0.5) for(var dy=-rr;dy<=rr;dy+=0.5){ if(Math.max(Math.abs(dx),Math.abs(dy))<rr-0.01) continue; var x=px+dx,y=py+dy; if(!okSpot(x,y,id)) continue; var d=dx*dx+dy*dy; if(d<bd){ bd=d; best=[x,y]; } } if(best) return best; } return null; }
+  function autoArrange(){
+    var G=Sim.G; undo.push(snap()); delete G.mv; (BLS.Scene.statics||[]).forEach(function(q){ q.x=q.ox; q.y=q.oy; });
+    var ts=targets(), fi=0, wi=0, pi=0, di=0, ti=0, moved=0;
+    ts.forEach(function(t){ if(t.stat||t.decor) return; var z=t.id[0]==='f'?ZONE.f[fi++]:t.id[0]==='w'?ZONE.w[wi++]:ZONE.p[pi++]; if(z){ t.set(z[0],z[1]); } });
+    // decor + towers: spiral search around their zone anchor
+    ts.forEach(function(t){ if(!t.decor) return; var tw=BLS.Decor3D&&BLS.Decor3D.byKey[t.decor.k]; var a=(tw&&tw.tower)?[2.2+1.9*(ti++%3),15.2]:[8.0+0.9*(di%4),9.6+1.1*((di/4)|0)]; if(!(tw&&tw.tower)) di++; var p=nearestOk(t.id,a[0],a[1]); if(p){ t.set(p[0],p[1]); t.decor.rot=0; moved++; } });
+    savePos(); dock(); Sim.emit('toast','✔ '+tx('رتّبت كل حاجة في أماكنها','Everything arranged'));
+  }
+  E.autoArrange=autoArrange;
   window.BLS_EDIT=E; E.toggle=toggle; E.targets=targets; E.reset=reset; E.apply=applyPos; E.okSpot=okSpot; E.cancel=function(){ if(E.on){ restore(S0); close(); } };
   // ---- keep layout in step with whichever save is active (load, import, new game)
   var lastG=null; setInterval(function(){ var G=Sim.G; if(G&&G!==lastG){ lastG=G; applyPos(G); } },300);
