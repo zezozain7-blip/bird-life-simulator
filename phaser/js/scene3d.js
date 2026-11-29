@@ -38,7 +38,7 @@
   function texNum(n){ return ctex(32,32,function(c,w,h){ c.fillStyle='#f3e2bd'; c.fillRect(0,0,w,h); c.strokeStyle='#6a4426'; c.lineWidth=3; c.strokeRect(1,1,w-2,h-2); c.fillStyle='#4a2e1c'; c.font='bold 22px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(String(n),16,17); }); }
 
   // ---------- static world
-  var OBSTX=null, nestG=[], nestDoor=[], nestStraw=[], eggPool=[], feedG=[], waterG=[], perchG=[], dirtI, barrelG, barrelFill, aviaryG, selRing, lantern, tankMeshes=[], cloudG=[], windowMats=[];
+  var OBSTX=null, nestG=[], nestDoor=[], nestStraw=[], eggPool=[], feedG=[], waterG=[], perchG=[], dirtI, barrelG, barrelFill, aviaryG, avBG, avList=[], avSig='', selRing, lantern, tankMeshes=[], cloudG=[], windowMats=[];
   var NEST_Y=[0.45,1.35], NX=[1.75,2.8,3.85,4.9];
   var BARREL={x:3.9,z:9.3};
   // ---------- movable environment props: each is built once (code only), merged into ONE mesh, and offset from its home spot.
@@ -95,6 +95,14 @@
     box(aw+0.1,0.07,0.07,fm,ax+aw/2,ah,az,aviaryG); box(aw+0.1,0.07,0.07,fm,ax+aw/2,ah,az+ad,aviaryG); box(0.07,0.07,ad,fm,ax,ah,az+ad/2,aviaryG); box(0.07,0.07,ad,fm,ax+aw,ah,az+ad/2,aviaryG);
     var gl=new THREE.MeshLambertMaterial({color:'#bfe6ff',transparent:true,opacity:0.18,depthWrite:false}); box(aw,ah,0.02,gl,ax+aw/2,ah/2,az+ad,aviaryG,false); box(0.02,ah,ad,gl,ax,ah/2,az+ad/2,aviaryG,false); box(0.02,ah,ad,gl,ax+aw,ah/2,az+ad/2,aviaryG,false);
     box(aw+0.1,0.1,ad+0.1,'#8a5a30',ax+aw/2,0.05,az+ad/2,aviaryG); box(0.06,ah*0.8,0.06,'#8a5a30',ax+aw/2,ah*0.4,az+ad/2,aviaryG); box(1.2,0.05,0.05,'#8a5a30',ax+aw/2,1.5,az+ad/2,aviaryG);
+    // m13 interior: two perch rods, seed dish, water bowl, nest basket, swing (all inside the cage)
+    box(aw-0.3,0.05,0.05,'#8a5a30',ax+aw/2,1.15,az+ad*0.35,aviaryG); box(aw-0.3,0.05,0.05,'#8a5a30',ax+aw/2,1.65,az+ad*0.7,aviaryG);
+    box(0.05,1.15,0.05,'#8a5a30',ax+0.25,0.58,az+ad*0.35,aviaryG); box(0.05,1.65,0.05,'#8a5a30',ax+aw-0.25,0.83,az+ad*0.7,aviaryG);
+    cyl(0.16,0.07,'#c8683c',ax+0.55,0.13,az+ad*0.8,aviaryG,false); cyl(0.13,0.02,'#d8b25a',ax+0.55,0.17,az+ad*0.8,aviaryG,false);
+    cyl(0.15,0.09,'#6fb4dc',ax+aw-0.55,0.14,az+ad*0.25,aviaryG,false);
+    sph(0.22,0.12,0.22,'#c9a05a',ax+aw-0.5,0.14,az+ad*0.78,aviaryG,false); cyl(0.2,0.03,'#8a5a30',ax+aw-0.5,0.2,az+ad*0.78,aviaryG,false);
+    box(0.02,0.5,0.02,'#7a6a58',ax+aw*0.5,ah-0.25,az+ad*0.5,aviaryG,false); box(0.3,0.04,0.06,'#c0463a',ax+aw*0.5,ah-0.52,az+ad*0.5,aviaryG,false);
+    avBG=new THREE.Group(); aviaryG.add(avBG);
     aviaryG.userData.aviary=true; world.add(aviaryG);
     // neighbouring Egyptian skyline: varied buildings, water tanks, dishes, a mosque
     var wt=texWin(); var pal=['#e8c9a0','#f0d8b4','#d9a77a','#e5b88a','#cfa07a','#f2e2c4','#c98f6c','#e9cfae','#dcb48a'];
@@ -401,6 +409,31 @@
   }
   BLS.Decor3D={list:DECLIST,byKey:DEC,obstacles:decorObstacles};
 
+  // m13: small coloured finches/parrots inside the aviary, one per animal in G.av (max 14 shown). Idle bob and look-around, a short hop between slots now and then.
+  function avMake(k,i){
+    var SP=(BLS.SPECIES&&BLS.SPECIES[k])||{body:'#cccccc',head:'#999999',wing:'#888888',beak:'#e0a040',len:8}; var sz=(0.07+SP.len*0.0045)*(SP.big||1);
+    var g=new THREE.Group(), B=new THREE.Group(); g.add(B);
+    sph(1.0*sz,0.7*sz,0.6*sz,SP.body,0,0.1*sz,0,B); sph(0.62*sz,0.62*sz,0.6*sz,SP.head,0.85*sz,0.55*sz,0,B); if(SP.chest) sph(0.5*sz,0.45*sz,0.55*sz,SP.chest,0.55*sz,0.05*sz,0,B);
+    var bk=cone(0.17*sz,0.4*sz,SP.beak,1.45*sz,0.5*sz,0,B,false); bk.rotation.z=-Math.PI/2;
+    sph(0.12*sz,0.12*sz,0.06*sz,'#ffffff',1.05*sz,0.68*sz,0.5*sz,B,false); sph(0.07*sz,0.07*sz,0.04*sz,'#111111',1.12*sz,0.68*sz,0.54*sz,B,false); sph(0.12*sz,0.12*sz,0.06*sz,'#ffffff',1.05*sz,0.68*sz,-0.5*sz,B,false); sph(0.07*sz,0.07*sz,0.04*sz,'#111111',1.12*sz,0.68*sz,-0.54*sz,B,false);
+    sph(0.75*sz,0.18*sz,0.7*sz,SP.wing,-0.15*sz,0.2*sz,0,B,false);
+    var tl=(SP.tail?1.4:0.9)*sz*(SP.len>12?1.8:1); box(tl,0.1*sz,0.35*sz,SP.tail||SP.wing,-1.0*sz-tl/2,0.0,0,B,false);
+    if(SP.crest){ var c1=cone(0.2*sz,0.7*sz,SP.head,0.7*sz,1.1*sz,0,B,false); c1.rotation.z=0.5; }
+    mergeKids(B);
+    var o={g:g,B:B,sz:sz,slot:null,t:hash(i*3.7+k.length)*5,next:1+hash(i*5.3)*4,from:null,to:null,hop:0};
+    return o;
+  }
+  var AV_SLOTS=[]; (function(){ var ax=12.3,aw=3.4,ad=1.8,az=3.2; for(var i=0;i<6;i++) AV_SLOTS.push({x:ax+0.5+i*(aw-1.0)/5,y:1.18,z:az+ad*0.35}); for(var j=0;j<5;j++) AV_SLOTS.push({x:ax+0.6+j*(aw-1.2)/4,y:1.68,z:az+ad*0.7}); for(var f=0;f<5;f++) AV_SLOTS.push({x:ax+0.5+f*(aw-1.0)/4,y:0.1,z:az+ad*(0.3+0.4*hash(f))}); })();
+  function stepAviary(t,dt,G){
+    if(!avBG) return; var av=G.av||{}, list=[]; Object.keys(av).sort().forEach(function(k){ for(var i=0;i<av[k]&&list.length<14;i++) list.push([k,i]); });
+    var sig=list.map(function(q){ return q[0]+q[1]; }).join(',');
+    if(sig!==avSig){ avSig=sig; avList.forEach(function(o){ avBG.remove(o.g); }); avList=list.map(function(q,n){ var o=avMake(q[0],q[1]+n); o.slot=n%AV_SLOTS.length; var sl=AV_SLOTS[(n*3)%AV_SLOTS.length]; o.slot=(n*3)%AV_SLOTS.length; o.g.position.set(sl.x,sl.y,sl.z); o.g.rotation.y=(n%2?0:Math.PI); avBG.add(o.g); return o; }); }
+    avList.forEach(function(o,n){ o.t+=dt; var sl=AV_SLOTS[o.slot];
+      if(o.hop>0){ o.hop-=dt; var p=1-Math.max(0,o.hop)/0.5, a=o.from,b=o.to; o.g.position.set(a.x+(b.x-a.x)*p,a.y+(b.y-a.y)*p+Math.sin(p*3.14)*0.35,a.z+(b.z-a.z)*p); o.g.rotation.y=Math.atan2(-(b.z-a.z),(b.x-a.x))*1; o.B.rotation.z=-0.3*Math.sin(p*3.14); if(o.hop<=0){ o.g.position.set(b.x,b.y,b.z); o.B.rotation.z=0; } }
+      else { o.B.position.y=Math.abs(Math.sin(t*3+n))*0.012*(Math.sin(t*0.5+n)>0.6?1:0.3); o.B.rotation.y=Math.sin(t*0.9+n*2)*0.5*(Math.sin(t*0.4+n)>0?1:0.2); o.next-=dt;
+        if(o.next<=0){ o.next=3+hash(n*7+Math.floor(t))*6; var ns=(o.slot+1+Math.floor(hash(n*11+Math.floor(t))*(AV_SLOTS.length-1)))%AV_SLOTS.length; var taken=avList.some(function(q){ return q!==o&&q.slot===ns; }); if(!taken){ o.from={x:sl.x,y:sl.y,z:sl.z}; o.to=AV_SLOTS[ns]; o.slot=ns; o.hop=0.5; } } }
+    });
+  }
   var birdObjs={}; window.BLS_BIRDS=birdObjs;
   function killBird(o){ dyn.remove(o.root); o.root.traverse(function(m){ if(m.isMesh&&m.geometry&&m.material===VCM) m.geometry.dispose(); }); }
   function stageK(b){ var st=Sim.stageOf(b); return st==='adult'?1:st==='juvenile'?0.76:0.52; }
@@ -544,7 +577,7 @@
     Object.keys(birdObjs).forEach(function(id){ if(!seen[id]){ killBird(birdObjs[id]); delete birdObjs[id]; } });
     // selection ring
     var sb=sel>=0?Sim.bird(sel):null; selRing.visible=!!sb; if(sb){ selRing.position.set(sb.y,0.03,sb.x); var pulse=1+0.06*Math.sin(t*5); selRing.scale.set(pulse,pulse,1); }
-    syncProps(G,t); syncDecor(G); SW.value=t; syncStat(G); editRings(); weather(G,dt); stepParts(dt);
+    syncProps(G,t); syncDecor(G); SW.value=t; stepAviary(t,dt,G); syncStat(G); editRings(); weather(G,dt); stepParts(dt);
     cloudG.forEach(function(g){ g.position.x+=g.userData.sp*dt; if(g.position.x>40) g.position.x=-40; g.updateMatrix(); });
     // couples that coo show hearts now and then (same rule as the 2D scene)
     G.birds.forEach(function(b){ if(b.st==='coo'&&Math.random()<dt*1.2) spawn('heart',b.y,b.z+0.8,b.x,1,{s:0.35,vy:0.8,life:1.5}); });

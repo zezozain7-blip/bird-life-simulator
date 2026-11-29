@@ -46,8 +46,11 @@
         if(d<q.r){ if(d<1e-4){ dx=1; dy=0; d=1; } var nx=dx/d, ny=dy/d, sg=(b.id%2)?1:-1; b.x=q.x+nx*q.r+(-ny)*sg*0.03; b.y=q.y+ny*q.r+nx*sg*0.03; }
       }
     });
+    // m13 anti-crowding: ground birds that overlap are nudged apart a little each frame (feeding/drinking birds are left alone so the feeder ring still works)
+    var gb=G.birds.filter(function(b){ return b.z<=0.05&&GR[b.st]&&b.st!=='eat'&&b.st!=='drink'&&!(b.nest>=0&&b.st==='squabnest'); });
+    for(var i=0;i<gb.length;i++) for(var j=i+1;j<gb.length;j++){ var p=gb[i],q=gb[j], dx=p.x-q.x, dy=p.y-q.y, d=Math.hypot(dx,dy); if(d<0.34){ if(d<1e-4){ dx=((p.id%2)?1:-1); dy=0.3; d=1; } var push=(0.34-d)*0.12, nx=dx/d, ny=dy/d; p.x+=nx*push; p.y+=ny*push; q.x-=nx*push; q.y-=ny*push; } }
   }
-  (function(){ var rs=BLS.LAYOUT.randSpot; BLS.LAYOUT.randSpot=function(){ var best; for(var i=0;i<12;i++){ best=rs(); var ok=true, ob=obstacles(); for(var k=0;k<ob.length;k++) if(Math.hypot(best.x-ob[k].x,best.y-ob[k].y)<ob[k].r+0.25){ ok=false; break; } if(ok) break; } return best; }; })();
+  (function(){ var rs=BLS.LAYOUT.randSpot; BLS.LAYOUT.randSpot=function(){ var best; for(var i=0;i<12;i++){ best=rs(); var ok=true, ob=obstacles(); for(var k=0;k<ob.length;k++) if(Math.hypot(best.x-ob[k].x,best.y-ob[k].y)<ob[k].r+0.25){ ok=false; break; } if(ok){ var GG=Sim.G; if(GG&&i<10){ for(var bi=0;bi<GG.birds.length;bi++){ var ob2=GG.birds[bi]; var tx2=ob2.tx!==undefined&&ob2.st==='walk'?ob2.tx:ob2.x, ty2=ob2.tx!==undefined&&ob2.st==='walk'?ob2.ty:ob2.y; if(Math.hypot(best.x-tx2,best.y-ty2)<0.6){ ok=false; break; } } } } if(ok) break; } return best; }; })();
   var last=performance.now(), acc=0, n=0, t0=last;
   function loop(now){
     requestAnimationFrame(loop);
