@@ -145,7 +145,7 @@ BLS.UI = (function(){
   }
   // ----- shop
   var shopTab='feed', sellArm=null;
-  var TABS=[['feed','grain'],['pigeons','birds'],['aviary','egg'],['gear','build'],['sell','coin'],['orders','tasks']];
+  var TABS=window.BLS_3D?[['feed','sack'],['pigeons','birds'],['aviary','cage'],['gear','wrench'],['sell','tag'],['orders','pkg']]:[['feed','grain'],['pigeons','birds'],['aviary','egg'],['gear','build'],['sell','coin'],['orders','tasks']];
   // v0.62: photo props in the shop cards (fall back to the vector drawing when no photo exists)
   var PHOTO={feeder:'dish_s',water:'drinker',nest:'nest_box',perch:'perch',vet:'vet_medicine'};
   function pArt(n){ return '<img class="art pimg" alt="" src="'+BLS.Art.propSrc(n)+'">'; }
