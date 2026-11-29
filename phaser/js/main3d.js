@@ -26,12 +26,34 @@
   var sp=document.getElementById('splash'); if(sp){ setTimeout(function(){ sp.classList.add('out'); setTimeout(function(){ sp.remove(); },600); }, 700); }
   try{ if(navigator.storage&&navigator.storage.persist&&navigator.storage.persisted){ navigator.storage.persisted().then(function(p){ if(!p) navigator.storage.persist().catch(function(){}); }).catch(function(){}); } }catch(e){}
 
+  // ---- collision: ground birds are pushed out of props and never walk through them (sim coords: x=depth, y=lateral).
+  var GR={idle:1,walk:1,eat:1,drink:1,peck:1,preen:1,coo:1};
+  function obstacles(){
+    var G=Sim.G, L=BLS.LAYOUT, o=BLS.OBST.slice();
+    var ft=Math.min(G.fTier||0,4), fl=[L.feeder].concat(G.xf||[]); fl.forEach(function(p){ o.push({x:p.x,y:p.y,r:0.4+0.05*ft}); });
+    (G.xw?[L.water].concat(G.xw):[L.water]).forEach(function(p){ o.push({x:p.x,y:p.y,r:0.4}); });
+    o.push({x:9.3,y:3.9,r:0.58});
+    (G.perches||[]).forEach(function(q){ var sp=L.perchSpots[q]; if(sp) o.push({x:sp[0],y:sp[1],r:0.3}); });
+    return o;
+  }
+  function avoid(){
+    var G=Sim.G; if(!G) return; var ob=obstacles();
+    G.birds.forEach(function(b){
+      if(b.z>0.05||!GR[b.st]||b.nest>=0&&(b.st==='squabnest')) return;
+      for(var k=0;k<ob.length;k++){ var q=ob[k];
+        if(b.st==='walk'&&b.tx!==undefined){ var td=Math.hypot(b.tx-q.x,b.ty-q.y); if(td<q.r+0.05){ var ax=b.x-q.x, ay=b.y-q.y, al=Math.hypot(ax,ay)||1; b.tx=q.x+ax/al*(q.r+0.12); b.ty=q.y+ay/al*(q.r+0.12); } }
+        var dx=b.x-q.x, dy=b.y-q.y, d=Math.hypot(dx,dy);
+        if(d<q.r){ if(d<1e-4){ dx=1; dy=0; d=1; } var nx=dx/d, ny=dy/d, sg=(b.id%2)?1:-1; b.x=q.x+nx*q.r+(-ny)*sg*0.03; b.y=q.y+ny*q.r+nx*sg*0.03; }
+      }
+    });
+  }
+  (function(){ var rs=BLS.LAYOUT.randSpot; BLS.LAYOUT.randSpot=function(){ var best; for(var i=0;i<12;i++){ best=rs(); var ok=true, ob=obstacles(); for(var k=0;k<ob.length;k++) if(Math.hypot(best.x-ob[k].x,best.y-ob[k].y)<ob[k].r+0.25){ ok=false; break; } if(ok) break; } return best; }; })();
   var last=performance.now(), acc=0, n=0, t0=last;
   function loop(now){
     requestAnimationFrame(loop);
     var dt=Math.min(1000,now-last)/1000; last=now;
     if(document.hidden) return;
-    Sim.update(dt); SC.frame(now);
+    Sim.update(dt); avoid(); SC.frame(now);
     S.frames++; n++; if(now-t0>1000){ S.fps=Math.round(n*1000/(now-t0)*10)/10; n=0; t0=now; }
   }
   requestAnimationFrame(loop);
