@@ -11,7 +11,7 @@ BLS.UI = (function(){
     if(dup){ dup._n=(dup._n||1)+1; dup.querySelector('.tcnt').textContent='×'+dup._n; clearTimeout(dup._h); dup._h=setTimeout(function(){ gone(dup); },dur); dup.classList.remove('pop'); void dup.offsetWidth; dup.classList.add('pop'); return; }
     var k=toastKind(txt), el=document.createElement('div'); el._m=txt; el.className='tcard '+k; var em=txt.match(/^(\S+)\s+([\s\S]*)$/), ic=(em&&!/[A-Za-z0-9\u0600-\u06FF]/.test(em[1].replace(/^\+/,'')))?em[1]:{good:'✔',warn:'⚠',bad:'✝',info:'ℹ'}[k], body=(em&&ic===em[1])?em[2]:txt;
     el.innerHTML='<span class="ti">'+BLS.Icons.emo(esc(ic))+'</span><span class="tt">'+BLS.Icons.emo(esc(body))+'</span><span class="tcnt"></span><i class="tb" style="animation-duration:'+dur+'ms"></i>'; el.onclick=function(){ gone(el); };
-    box.appendChild(el); while(box.children.length>2) box.removeChild(box.firstChild); el._h=setTimeout(function(){ gone(el); },dur); }
+    box.appendChild(el); while(box.children.length>2) box.removeChild(box.firstChild); el._h=setTimeout(function(){ gone(el); },Math.min(dur,2200)); }
   function gone(el){ if(!el||!el.parentNode) return; el.classList.add('out'); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },220); }
   function applyLang(){ var G=Sim.G; document.documentElement.lang=G.lang; $('b-lang').textContent=G.lang==='ar'?'EN':'ع';
     document.querySelectorAll('[data-i]').forEach(function(e){ e.textContent=T(e.getAttribute('data-i')); }); sheet.classList.toggle('rtl',G.lang==='ar'); $('nav').classList.toggle('rtl-nav',G.lang==='ar'); }
