@@ -29,7 +29,7 @@
   // ---- collision: ground birds are pushed out of props and never walk through them (sim coords: x=depth, y=lateral).
   var GR={idle:1,walk:1,eat:1,drink:1,peck:1,preen:1,coo:1};
   function obstacles(){
-    var G=Sim.G, L=BLS.LAYOUT, o=BLS.OBST.slice();
+    var G=Sim.G, L=BLS.LAYOUT, o=BLS.OBST.slice().concat(BLS.Decor3D.obstacles());
     var ft=Math.min(G.fTier||0,4), fl=[L.feeder].concat(G.xf||[]); fl.forEach(function(p){ o.push({x:p.x,y:p.y,r:0.4+0.05*ft}); });
     (G.xw?[L.water].concat(G.xw):[L.water]).forEach(function(p){ o.push({x:p.x,y:p.y,r:0.4}); });
     o.push({x:9.3,y:3.9,r:0.58});
