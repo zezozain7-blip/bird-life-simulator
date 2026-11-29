@@ -3,7 +3,7 @@ var BLS = window.BLS = {};
 // reduced motion: the OS setting by default; localStorage bls_rm = '1' (force on) or '0' (force off) from the Farm tools menu
 Object.defineProperty(BLS,'REDUCED',{get:function(){ var v=null; try{ v=localStorage.getItem('bls_rm'); }catch(e){} if(v==='1') return true; if(v==='0') return false; return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches); }});
 BLS.CFG = {
-  SAVE_KEY: 'bls_phaser_save_v1',
+  SAVE_KEY: (window.BLS_REAL?'bls_phaser_real_save_v1':'bls_phaser_save_v1'),
   GRID: 12,
   SEASON_DAYS: 91,             // v0.63: real season length (365/4); 1 season = ~6 real days at x1
   REAL_SEC_PER_HOUR: 240,      // at x1: 1 game hour = 4 real min, 1 game day = 96 real min = clock runs 15x faster than real time

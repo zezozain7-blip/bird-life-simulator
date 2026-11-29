@@ -16,6 +16,7 @@ BLS.Life = (function(){
   // ---- sky: clouds, far birds, far people and cars (screen space, behind the world)
   var clouds=[{x:.1,y:.10,s:1,v:.006},{x:.55,y:.17,s:.7,v:.004},{x:.85,y:.07,s:1.2,v:.008}], fb=[{x:.2,y:.2,v:.02,p:0},{x:.23,y:.22,v:.02,p:1.3},{x:.17,y:.23,v:.02,p:2.1}];
   var ppl=[{x:.3,v:.010,c:'#c0392b'},{x:.7,v:-.008,c:'#2f6ea8'},{x:.5,v:.006,c:'#e9a23b'}], cars=[{x:.1,v:.035,c:'#e9772e'},{x:.8,v:-.03,c:'#4aa8a0'}];
+  if(window.BLS_REAL){ ppl=[]; cars=[]; } // logic build: nobody walks or drives in mid-air above the roofline
   function cloud(c,x,y,s){ c.save(); c.translate(x,y); c.scale(s,s); var cs=[[0,2,13],[17,-5,17],[38,0,13],[21,5,14]]; c.strokeStyle='rgba(59,42,30,.4)'; c.lineWidth=3.6; cs.forEach(function(k){ c.beginPath(); c.arc(k[0],k[1],k[2],0,6.3); c.stroke(); }); c.fillStyle='rgba(255,252,240,.96)'; cs.forEach(function(k){ c.beginPath(); c.arc(k[0],k[1],k[2],0,6.3); c.fill(); }); c.restore(); }
   function sky(c,t,W,H,wt){
     var h=BLS.Sim.hourOfDay(), night=(h>=19||h<5); if(night) return;

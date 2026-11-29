@@ -14,7 +14,10 @@ BLS.Scene = (function(){
   function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
   function blob(c,x,y,r,col){ var g=c.createRadialGradient(x-r*0.3,y-r*0.35,r*0.1,x,y,r); g.addColorStop(0,shade(col,1.35)); g.addColorStop(1,shade(col,0.72)); c.fillStyle=g; c.beginPath(); c.arc(x,y,r,0,6.3); c.fill(); }
   function bush(c,x,y,r,col,seed){ var R=rng(seed||7); for(var i=0;i<9;i++){ blob(c,x+(R()-0.5)*r*1.6,y-R()*r*0.8,r*(0.42+R()*0.32),col); } }
-  function shadow(c,x,y,rx,ry,a){ var h=Sim.hourOfDay(), dx=Math.max(-1,Math.min(1,(h-12.5)/5.5)), day=h>6&&h<19; if(day){ x+=dx*rx*0.35; rx*=1+Math.abs(dx)*0.25; } c.fillStyle='rgba(30,20,10,'+(day?a:a*0.5)+')'; c.beginPath(); c.ellipse(x,y,rx,ry,0,0,6.3); c.fill(); }
+  function shadowSoft(c,x,y,rx,ry,a){ var h=Sim.hourOfDay(), dx=Math.max(-1,Math.min(1,(h-12.5)/5.5)), day=h>6&&h<19; if(day){ x+=dx*rx*0.45; rx*=1+Math.abs(dx)*0.3; } var al=day?a:a*0.5;
+    c.save(); c.translate(x,y); c.scale(1,ry/rx); var g=c.createRadialGradient(0,0,0,0,0,rx*1.15); g.addColorStop(0,'rgba(28,18,8,'+Math.min(0.75,al*2.1)+')'); g.addColorStop(0.45,'rgba(28,18,8,'+al*1.1+')'); g.addColorStop(1,'rgba(28,18,8,0)'); c.fillStyle=g; c.beginPath(); c.arc(0,0,rx*1.15,0,6.3); c.fill();
+    c.restore(); }
+  function shadow(c,x,y,rx,ry,a){ if(window.BLS_ART) return shadowSoft(c,x,y,rx,ry,a); var h=Sim.hourOfDay(), dx=Math.max(-1,Math.min(1,(h-12.5)/5.5)), day=h>6&&h<19; if(day){ x+=dx*rx*0.35; rx*=1+Math.abs(dx)*0.25; } c.fillStyle='rgba(30,20,10,'+(day?a:a*0.5)+')'; c.beginPath(); c.ellipse(x,y,rx,ry,0,0,6.3); c.fill(); }
   // v0.62: photo props (Gemini art). Draws bottom-centred at width w; returns the box, or null when the image is not loaded (vector fallback stays).
   function pimg(c,n,cx,by,w){ var im=BLS.Art&&BLS.Art.prop&&BLS.Art.prop(n); if(!im||!im.width) return null; var h=w*im.height/im.width; c.drawImage(im,cx-w/2,by-h,w,h); return {x:cx-w/2,y:by-h,w:w,h:h}; }
   function pfit(c,n,x,y,w,h){ var im=BLS.Art&&BLS.Art.prop&&BLS.Art.prop(n); if(!im||!im.width) return false; c.drawImage(im,x,y,w,h); return true; }
@@ -137,7 +140,8 @@ BLS.Scene = (function(){
   function drawBirdW(c,b){
     var sz=szOf(b), p=P(b.x,b.y,b.z), stg=Sim.stageOf(b), gp=P(b.x,b.y,0);
     var sc=(stg==='adult'?1:stg==='juvenile'?0.78:0.5);
-    if(b.st!=='sit'&&b.st!=='squabnest') shadow(c,gp[0],gp[1]+1,16*sz*sc/1.2*Math.max(0.5,1-b.z*0.25),5*sz*sc/1.2,Math.max(0.1,0.3-b.z*0.06));
+    if(window.BLS_REAL&&b.st==='perch'&&b.z>0.3){ shadow(c,p[0]+2,p[1]+1,14*sz*sc/1.2,3.6*sz*sc/1.2,0.3); }
+    else if(b.st!=='sit'&&b.st!=='squabnest') shadow(c,gp[0],gp[1]+1,16*sz*sc/1.2*Math.max(0.5,1-b.z*0.25),5*sz*sc/1.2,Math.max(0.1,0.3-b.z*0.06));
     if(b.id===sel){ c.strokeStyle='#ffe27a'; c.lineWidth=3; c.beginPath(); c.ellipse(gp[0],gp[1]+1,26*sz*sc/1.3+4,8*sz*sc/1.3+2,0,0,6.3); c.stroke(); }
     var brood=b.st==='sit'&&b.nest>=0&&stg==='adult'&&Sim.G.eggs.some(function(e){return e.nest===b.nest&&!e.dead;});
     if(brood){ // brooding: body sunk into the nest, legs and belly hidden behind the straw rim, sitting on the eggs
@@ -158,8 +162,11 @@ BLS.Scene = (function(){
   function drawEgg(c,e,idx){ var np=L.nestPos(e.nest), r=nestRect(e.nest), x=r.x+r.w*(idx%2?0.66:0.34), y=r.y+r.h-6; c.save(); c.translate(x,y);
     c.scale(1.5,1.5); var S0=BLS.Style; c.beginPath(); c.ellipse(0,-3,3.5,4.6,0,0,6.3); c.fillStyle=e.dead?'#a59f90':'#fff6dc'; c.fill(); c.save(); c.clip(); c.fillStyle='rgba(60,35,10,0.22)'; c.beginPath(); c.ellipse(1.6,-0.6,3.6,4.2,0,0,6.3); c.fill(); c.restore(); c.strokeStyle=S0?S0.OUT:'#3b2a1e'; c.lineWidth=0.9; c.beginPath(); c.ellipse(0,-3,3.5,4.6,0,0,6.3); c.stroke(); c.fillStyle='rgba(255,255,255,0.85)'; c.beginPath(); c.ellipse(-1.2,-4.6,0.9,1.4,-0.4,0,6.3); c.fill(); c.restore(); }
   // --- background
+  var softC={};
+  function softTown(im){ var k=im.src||im.width+'x'+im.height+(im.id||''); if(softC[k]) return softC[k]; var cn=document.createElement('canvas'); cn.width=im.width; cn.height=im.height; var x=cn.getContext('2d'); try{ x.filter='blur('+Math.max(1,im.width/420)+'px)'; }catch(e){} x.drawImage(im,0,0); x.filter='none'; var g=x.createLinearGradient(0,0,0,cn.height); g.addColorStop(0,'rgba(196,218,238,0.10)'); g.addColorStop(1,'rgba(196,218,238,0.30)'); x.globalCompositeOperation='source-atop'; x.fillStyle=g; x.fillRect(0,0,cn.width,cn.height); x.globalCompositeOperation='source-over'; softC[k]=cn; return cn; }
   function drawBackdrop(c){
     var tb=BLS.Art&&(BLS.Art.tex('town'+Sim.season())||BLS.Art.tex('town'));
+    if(tb&&window.BLS_ART){ tb=softTown(tb); }
     if(tb){ var k=Math.max(W/tb.width,H/tb.height*0.75)*1.06, dw=tb.width*k, dh=tb.height*k, sh=(cam.x-WW/2)*0.04, wt=(2.0*D-96-cam.y)*cam.z+H/2; c.fillStyle='#6fa4d4'; c.fillRect(0,0,W,H); c.drawImage(tb,Math.max(W-dw,Math.min(0,(W-dw)-sh*0.5)),wt+8-tb.height*0.62*k,dw,dh); return; }
     var g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#6fa4d4'); g.addColorStop(0.5,'#f6d9a4'); g.addColorStop(1,'#8fb35a'); c.fillStyle=g; c.fillRect(0,0,W,H);
   }
