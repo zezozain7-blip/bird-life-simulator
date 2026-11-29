@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="ar"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stylized 3D Bird</title>
+<style>*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#b9d7e9;font-family:Arial,sans-serif}canvas{display:block;width:100%;height:100%}#info{position:fixed;top:15px;left:15px;padding:12px 18px;background:#ffffffdd;border-radius:12px;color:#35475c;font-weight:bold;pointer-events:none}</style></head><body><div id="info">Stylized 3D Bird</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xb9d7e9);scene.fog=new THREE.Fog(0xb9d7e9,18,45);
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,100);camera.position.set(6,5,9);camera.lookAt(0,1,0);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xddeeff,0x8b7256,2.2));
+const sun=new THREE.DirectionalLight(0xffe2b5,3);sun.position.set(-5,10,6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10});scene.add(sun);
+function material(c,r=0.85){return new THREE.MeshStandardMaterial({color:c,roughness:r,flatShading:false})}
+const gray=material(0x7c91a8),lightGray=material(0xb8c8d8),darkGray=material(0x52677f),orange=material(0xe88b43),black=material(0x252b35),white=material(0xffffff),green=material(0x70a86b);
+function sphere(p,x,y,z,sx,sy,sz,m){const s=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),m);s.position.set(x,y,z);s.scale.set(sx,sy,sz);s.castShadow=true;s.receiveShadow=true;p.add(s);return s}
+function box(p,x,y,z,sx,sy,sz,m){const s=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);s.position.set(x,y,z);s.castShadow=true;s.receiveShadow=true;p.add(s);return s}
+const bird=new THREE.Group();scene.add(bird);
+sphere(bird,0,0,0,0.75,0.48,0.42,gray);sphere(bird,0.48,-0.08,0,0.4,0.42,0.4,lightGray);sphere(bird,0.55,0.32,0,0.25,0.4,0.25,darkGray);sphere(bird,0.72,0.65,0,0.38,0.35,0.35,gray);
+const beak=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.35,5),orange);beak.rotation.z=-Math.PI/2;beak.position.set(1.05,0.58,0);bird.add(beak);
+sphere(bird,0.82,0.73,0.29,0.105,0.105,0.07,white);sphere(bird,0.85,0.73,0.35,0.055,0.06,0.04,black);sphere(bird,0.82,0.73,-0.29,0.105,0.105,0.07,white);sphere(bird,0.85,0.73,-0.35,0.055,0.06,0.04,black);
+const tail=new THREE.Group();tail.position.set(-0.65,0.1,0);bird.add(tail);
+for(let i=-2;i<=2;i++){const f=sphere(tail,-0.3,0.05,i*0.13,0.45,0.09,0.09,darkGray);f.rotation.z=-0.15}
+function createWing(side){const w=new THREE.Group();w.position.set(-0.05,0.25,side*0.28);bird.add(w);const m=sphere(w,-0.05,0,side*0.35,0.55,0.16,0.42,darkGray);m.rotation.z=0.2;
+for(let i=0;i<5;i++){const f=sphere(w,-0.35-i*0.05,-0.03,side*(0.45+i*0.09),0.28,0.09,0.11,i%2===0?gray:lightGray);f.rotation.z=0.2}return w}
+const leftWing=createWing(-1),rightWing=createWing(1);
+for(let i=0;i<2;i++){const z=i===0?-0.2:0.2;box(bird,0.1,-0.45,z,0.09,0.3,0.09,orange);box(bird,0.2,-0.59,z,0.3,0.07,0.13,orange)}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(40,40),material(0xd8cba9));ground.rotation.x=-Math.PI/2;ground.position.y=-1;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(40,40,0xb9a988,0xc8b99b);grid.position.y=-0.98;scene.add(grid);
+function createBuilding(x,z,w,h,d){const b=new THREE.Group();b.position.set(x,-1,z);scene.add(b);const wall=material(0xc9ae88);box(b,0,h/2,0,w,h,d,wall);
+const rows=Math.floor(h/1.5),cols=Math.floor(w/1.3);for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const wx=-w/2+0.65+c*1.3,wy=0.8+r*1.5;box(b,wx,wy,d/2+0.01,0.55,0.8,0.08,material(0x514638));box(b,wx,wy+0.1,d/2+0.06,0.25,0.3,0.03,material(0x7d725d))}}
+createBuilding(-7,-7,6,12,4);createBuilding(0,-9,7,15,4);createBuilding(8,-7,6,10,4);
+function createPlant(x,z){const p=new THREE.Group();p.position.set(x,-1,z);scene.add(p);box(p,0,0.25,0,1.2,0.5,1.2,material(0x956a45));sphere(p,0,0.75,0,0.55,0.5,0.55,green);sphere(p,-0.25,0.85,0.2,0.35,0.35,0.35,material(0x8fbd7a))}
+createPlant(-4,2);createPlant(4,2);createPlant(-5,-2);createPlant(5,-2);
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();const flap=Math.sin(t*9)*0.65;leftWing.rotation.x=flap;rightWing.rotation.x=-flap;bird.position.y=1.2+Math.sin(t*2)*0.08;bird.rotation.y=Math.sin(t*0.7)*0.15;renderer.render(scene,camera)}
+animate();
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>

@@ -18,7 +18,7 @@
   function geo(n,f){ return geos[n]||(geos[n]=f()); }
   var GB=function(){ return geo('box',function(){ return new THREE.BoxGeometry(1,1,1); }); };
   var LOWSPH=false;
-  var GS=function(){ return LOWSPH?geo('sphL',function(){ return new THREE.SphereGeometry(1,9,6); }):geo('sph',function(){ return new THREE.SphereGeometry(1,14,10); }); };
+  var GS=function(){ return LOWSPH?geo('sphL',function(){ return new THREE.SphereGeometry(1,12,8); }):geo('sph',function(){ return new THREE.SphereGeometry(1,14,10); }); };
   var GC=function(){ return geo('cyl',function(){ return new THREE.CylinderGeometry(1,1,1,14); }); };
   var GK=function(){ return geo('cone',function(){ return new THREE.ConeGeometry(1,1,10); }); };
   function put(m,x,y,z,par,cast,recv){ m.position.set(x,y,z); m.castShadow=cast!==false; m.receiveShadow=recv!==false; (par||world).add(m); return m; }
@@ -256,49 +256,50 @@
     else if(col==='W'){ C.irA=C.irB=null; }
     var o={id:b.id, root:new THREE.Group(), bodyG:new THREE.Group(), headG:new THREE.Group(), wings:[], px:b.y, pz:b.x, py:b.z, vx:0,vz:0,vy:0, yaw:(b.face>0?0:Math.PI), yawRate:0, step:hash(b.id)*6, blink:2+hash(b.id*3)*4, wA:0.0, wS:0.0, crouch:0, headDown:0, legA:0, tailYaw:0, bank:0, pitch:0, chestK:1, tempo:0.85+hash(b.id*5.3)*0.3, look:hash(b.id*9.1)*20};
     var s=(SH.sc||1)*1.3*(0.96+0.08*hash(b.id*3.1)), lh=SH.tall===1?0.3:SH.tall?0.25:SH.short?0.16:0.2, bodyY=lh+0.16, up=SH.up?1:0;
-    var TG=new THREE.Group(); o.tg=TG; o.bodyY=bodyY; o.hx=up?0.22:0.27; o.hy=up?0.33:0.27; o.tailBase=SH.fan?0.95:0.18;
+    var TG=new THREE.Group(); o.tg=TG; o.bodyY=bodyY; o.hx=up?0.22:0.26; o.hy=up?0.33:0.235; o.tailBase=SH.fan?0.95:0.18;
     var R=o.root, BG=o.bodyG, HG=o.headG; R.add(BG); BG.add(TG); BG.position.y=0; o.scaleBreed=s;
     var wd=SH.heavy?1.12:SH.slim?0.9:1;
-    // torso: back, belly (lighter), breast, rump
-    o.body=sph(0.25,0.17*wd,0.165*wd,T(C.back),0,bodyY+0.02,0,TG);
-    sph(0.21,0.11,0.15*wd,T(C.belly),0.02,bodyY-0.06,0,TG);
-    o.chest=sph(0.15,0.15*wd,0.15*wd,T(C.chest),0.14,bodyY+0.0,0,TG);
+    // ---- m9: base pigeon ported from the user's pasted model (proportions x0.36, his orange beak/legs, round head, big eye, 5-feather tail), breeds as colour/feature overlays
+    var q=0.36;
+    o.body=sph(0.75*q,0.48*q*wd,0.42*q*wd,T(C.back),0,bodyY,0,TG);
+    sph(0.5*q,0.3*q,0.36*q*wd,T(C.belly),0.04,bodyY-0.07,0,TG);
+    o.chest=sph(0.4*q,0.42*q*wd,0.4*q*wd,T(C.chest),0.48*q,bodyY-0.08*q,0,TG);
     if(SH.crop){ o.chest.scale.multiplyScalar(1.5); o.chest.position.y+=0.04; } else if(SH.puff) o.chest.scale.multiplyScalar(1.22);
-    o.rump=sph(0.13,0.1,0.11,T(C.rump),-0.18,bodyY+0.0,0,TG);
-    // neck: two overlapping spheres, iridescent patch on pigeons with a coloured neck
-    var n1=sph(0.095,0.12,0.09,T(C.neck),0.2,bodyY+0.12,0,TG); n1.rotation.z=-0.4; var n2=sph(0.08,0.11,0.08,T(C.neck),0.235,bodyY+0.22,0,TG); n2.rotation.z=-0.3; o.neck=n2;
-    if(C.irA){ [1,-1].forEach(function(z){ var a=sph(0.07,0.05,0.025,T(C.irA),0.225,bodyY+0.2,z*0.07,TG,false); a.rotation.set(0,z*0.35,-0.3); var c=sph(0.05,0.035,0.02,T(C.irB),0.21,bodyY+0.15,z*0.075,TG,false); c.rotation.set(0,z*0.35,-0.3); }); }
+    o.rump=sph(0.3*q,0.25*q,0.3*q,T(C.rump),-0.5*q,bodyY+0.01,0,TG);
+    o.neck=sph(0.25*q,0.4*q,0.25*q,T(C.neck),0.55*q,bodyY+0.32*q,0,TG);
+    if(C.irA){ [1,-1].forEach(function(z){ var a=sph(0.07,0.05,0.025,T(C.irA),0.215,bodyY+0.15,z*0.075,TG,false); a.rotation.set(0,z*0.35,-0.3); var c=sph(0.05,0.035,0.02,T(C.irB),0.2,bodyY+0.09,z*0.08,TG,false); c.rotation.set(0,z*0.35,-0.3); }); }
     if(SH.crop){ sph(0.12,0.14,0.13,T(C.chest),0.22,bodyY+0.12,0,TG); }
-    // tail: feather fan
-    o.tail=new THREE.Group(); BG.add(o.tail); o.tail.position.set(-0.28,bodyY+0.0,0); var tl=SH.fan?0.26:0.26, nf=SH.fan?7:3;
-    for(var tf=0;tf<nf;tf++){ var ang=(tf-(nf-1)/2)*(SH.fan?0.26:0.13); var fe=box(tl,0.018,SH.fan?0.07:0.075,T(C.tail),-tl/2,0,0,o.tail); fe.rotation.y=ang; fe.position.x=-tl/2*Math.cos(ang); fe.position.z=-tl/2*Math.sin(ang)*-1; var ft=box(0.05,0.02,SH.fan?0.07:0.075,T(tintHex(C.tail,0.7)),-tl+0.02,0,0,o.tail); ft.rotation.y=ang; ft.position.x=(-tl+0.02)*Math.cos(ang); ft.position.z=-(-tl+0.02)*Math.sin(ang)*-1; }
+    // tail: 5 flat feathers (fan: 7)
+    o.tail=new THREE.Group(); BG.add(o.tail); o.tail.position.set(-0.65*q,bodyY+0.1*q,0); var nf=SH.fan?7:5;
+    for(var tf=0;tf<nf;tf++){ var ang=(tf-(nf-1)/2)*(SH.fan?0.26:0.16); var fe=sph(0.45*q,0.09*q*0.6,SH.fan?0.1*q:0.09*q,T(tf%2?tintHex(C.tail,1.12):C.tail),-0.3*q*Math.cos(ang),0.05*q,-0.3*q*Math.sin(ang),o.tail); fe.rotation.y=ang; }
     o.tail.rotation.z=o.tailBase;
-    // head group
+    // head: his round head + 5-sided cone beak + white sclera with black pupil
     BG.add(HG); HG.position.set(o.hx,bodyY+o.hy,0);
-    o.head=sph(0.1,0.095,0.092,T(C.head),0,0,0,HG); sph(0.06,0.05,0.07,T(C.head),0.03,0.045,0,HG,false);
-    var bk=cone(0.026,0.095,'#4a3a30',0.125,-0.012,0,HG); bk.rotation.z=-Math.PI/2; var bk2=cone(0.02,0.07,'#5a4a3e',0.11,-0.035,0,HG,false); bk2.rotation.z=-Math.PI/2;
-    var cs=(br==='roman'||br==='homer'||has('wattle'))?1.7:1; var cere=sph(0.032*cs,0.024*cs,0.03*cs,'#f4eee0',0.085,0.015,0,HG,false); if(has('wattle')){ sph(0.03,0.03,0.05,'#efe6d6',0.08,0.0,0.03,HG,false); sph(0.03,0.03,0.05,'#efe6d6',0.08,0.0,-0.03,HG,false); }
-    function eye(z){ var ring=sph(0.042,0.042,0.018,'#d8584a',0.052,0.022,z*0.078,HG,false); ring.rotation.y=z*0.7; var iris=sph(0.034,0.034,0.02,'#ff9a2e',0.056,0.022,z*0.082,HG,false); iris.rotation.y=z*0.7; var pu=sph(0.017,0.017,0.012,'#14110d',0.075,0.023,z*0.095,HG,false); var sp=sph(0.007,0.007,0.006,'#ffffff',0.083,0.031,z*0.093,HG,false); return [ring,iris,pu,sp]; }
+    o.head=sph(0.38*q,0.35*q,0.35*q,T(C.head),0,0,0,HG);
+    var bk=new THREE.Mesh(new THREE.ConeGeometry(0.13*q,0.35*q,5),mat('#e88b43')); bk.rotation.z=-Math.PI/2; put(bk,0.33*q,-0.07*q,0,HG,false);
+    function eye(z){ var sc=sph(0.105*q,0.105*q,0.07*q,'#ffffff',0.10*q,0.08*q,z*0.29*q,HG,false); var pu=sph(0.055*q,0.06*q,0.04*q,'#252b35',0.13*q,0.08*q,z*0.35*q,HG,false); return [sc,pu]; }
     o.eyes=eye(1).concat(eye(-1));
-    if(has('crest')||br==='trumpet'){ for(var cr=0;cr<4;cr++){ var c1=cone(0.03,0.12,T(C.head),-0.05-cr*0.015,0.09-cr*0.005,(cr-1.5)*0.035,HG,false); c1.rotation.z=0.9; } }
-    if(has('ruff')){ for(var ru=0;ru<7;ru++){ var ra=ru/7*6.283; sph(0.07,0.1,0.06,T(C.neck),-0.05+Math.cos(ra)*0.02,-0.03+Math.sin(ra)*0.01,Math.sin(ra)*0.12,HG,false); } sph(0.13,0.13,0.13,T(C.neck),-0.06,-0.04,0,HG,false); }
-    if(has('rose')){ for(var rs=0;rs<6;rs++){ var rz=rs/6*6.283; var rc=cone(0.016,0.06,T('#f3eee2'),0.03,0.06+Math.sin(rz)*0.05,Math.cos(rz)*0.05,HG,false); rc.rotation.z=-0.6; } }
-    if(has('muff')||has('ruff')){ }
-    // wings: coverts + three overlapping primaries
-    for(var sd=0;sd<2;sd++){ var sg=sd?-1:1; var w=new THREE.Group(); BG.add(w); w.position.set(0.06,bodyY+0.08,sg*0.11);
-      var wm=sph(0.23,0.035,0.085,T(C.wing),-0.2,0,sg*0.02,w); wm.scale.set(0.27,0.04,0.1); wm.position.set(-0.17,0,sg*0.02);
-      for(var pr=0;pr<3;pr++){ var pf=sph(0.2,0.012,0.04,T(pr===1?tintHex(C.tip,0.85):C.tip),-0.3-pr*0.025,-0.012-pr*0.002,sg*(0.012+pr*0.028),w); pf.scale.set(0.22,0.016,0.045); pf.rotation.y=sg*(0.05+pr*0.1); }
-      if(pat==='B'&&!has('mk_swallow')){ box(0.035,0.012,0.17,T(C.bar),-0.14,0.034,sg*0.02,w,false); box(0.035,0.012,0.17,T(C.bar),-0.26,0.034,sg*0.02,w,false); }
-      else if(C.irA){ for(var cc=0;cc<4;cc++) sph(0.024,0.01,0.024,T(tintHex(C.tip,0.8)),-0.1-cc*0.07,0.036,sg*(0.02+((cc%2)?0.04:-0.02)),w,false); }
+    // breed features go in a group scaled to the new head size, merged separately
+    var FG=new THREE.Group(); HG.add(FG); FG.scale.setScalar(1.3);
+    var cs=(br==='roman'||br==='homer'||has('wattle'))?1.7:1; sph(0.032*cs,0.024*cs,0.03*cs,'#f4eee0',0.085,0.0,0,FG,false); if(has('wattle')){ sph(0.03,0.03,0.05,'#efe6d6',0.08,-0.015,0.03,FG,false); sph(0.03,0.03,0.05,'#efe6d6',0.08,-0.015,-0.03,FG,false); }
+    if(has('crest')||br==='trumpet'){ for(var cr=0;cr<4;cr++){ var c1=cone(0.03,0.12,T(C.head),-0.05-cr*0.015,0.09-cr*0.005,(cr-1.5)*0.035,FG,false); c1.rotation.z=0.9; } }
+    if(has('ruff')){ for(var ru=0;ru<7;ru++){ var ra=ru/7*6.283; sph(0.07,0.1,0.06,T(C.neck),-0.05+Math.cos(ra)*0.02,-0.03+Math.sin(ra)*0.01,Math.sin(ra)*0.12,FG,false); } sph(0.13,0.13,0.13,T(C.neck),-0.06,-0.04,0,FG,false); }
+    if(has('rose')){ for(var rs=0;rs<6;rs++){ var rz=rs/6*6.283; var rc=cone(0.016,0.06,T('#f3eee2'),0.03,0.06+Math.sin(rz)*0.05,Math.cos(rz)*0.05,FG,false); rc.rotation.z=-0.6; } }
+    // wings: his dark covert + 5 alternating layered feathers, folded along the body (pivot stays at the shoulder for the flap/takeoff code)
+    for(var sd=0;sd<2;sd++){ var sg=sd?-1:1; var w=new THREE.Group(); BG.add(w); w.position.set(0.06,bodyY+0.08,sg*0.13);
+      var wm=sph(0.2,0.058,0.1,T(C.wing),-0.15,0,sg*0.02,w); wm.rotation.z=0.1;
+      for(var pr=0;pr<5;pr++){ var pf=sph(0.1,0.03,0.04,T(pr%2?tintHex(C.tip,1.3):C.tip),-0.22-pr*0.03,-0.012-pr*0.002,sg*(0.012+pr*0.016),w); pf.rotation.y=sg*(0.04+pr*0.06); pf.rotation.z=0.1; }
+      if(pat==='B'&&!has('mk_swallow')){ box(0.035,0.012,0.17,T(C.bar),-0.14,0.04,sg*0.02,w,false); box(0.035,0.012,0.17,T(C.bar),-0.26,0.04,sg*0.02,w,false); }
+      else if(C.irA){ for(var cc=0;cc<3;cc++) sph(0.024,0.01,0.024,T(tintHex(C.tip,0.8)),-0.1-cc*0.07,0.05,sg*(0.02+((cc%2)?0.04:-0.02)),w,false); }
       w.userData.sg=sg; o.wings.push(w); }
     // legs: tarsus + 3 front toes + 1 back toe; muff = feathered feet; band = coloured ring
-    o.legs=[]; var lc='#d8707c'; for(var lg=0;lg<2;lg++){ var sz=lg?-1:1; var lgG=new THREE.Group(); BG.add(lgG); lgG.position.set(0.0,lh,sz*0.06);
+    o.legs=[]; var lc='#e88b43'; for(var lg=0;lg<2;lg++){ var sz=lg?-1:1; var lgG=new THREE.Group(); BG.add(lgG); lgG.position.set(0.0,lh,sz*0.06);
       cyl(0.014,lh,lc,0,-lh/2,0,lgG,false);
       for(var tt=-1;tt<=1;tt++){ var tb=box(0.075,0.014,0.016,lc,0.04,-lh,tt*0.03,lgG,false); tb.rotation.y=tt*0.4; } box(0.045,0.014,0.016,lc,-0.03,-lh,0,lgG,false);
       if(has('muff')){ sph(0.05,0.06,0.04,T(C.rump),0.0,-lh*0.7,0,lgG,false); box(0.1,0.02,0.05,T(C.rump),-0.02,-lh+0.02,0,lgG,false); }
       if(has('band')&&lg===0){ cyl(0.02,0.025,'#e8c040',0,-lh*0.45,0,lgG,false); }
       lgG.userData.len=lh; o.legs.push(lgG); }
-    mergeKids(TG); mergeKids(HG); mergeKids(o.tail); o.wings.forEach(mergeKids); o.legs.forEach(mergeKids);
+    mergeKids(TG); mergeKids(HG); mergeKids(FG); mergeKids(o.tail); o.wings.forEach(mergeKids); o.legs.forEach(mergeKids);
     R.scale.setScalar(s); R.userData.bird=b.id; return o;
   }
   var VCM=new THREE.MeshLambertMaterial({vertexColors:true});
