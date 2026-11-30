@@ -112,8 +112,8 @@
     var trimC=['#d9402f','#1f7fa8','#f2a31b','#2f9e5a','#8a4fc9','#e8588a'];
     for(var i=0;i<26;i++){
       var bw=2.2+rnd()*2.4, bd=2.4+rnd()*2.2, bh=3+rnd()*7.5, bx2=-9+i*1.35+rnd()*0.5, bz=-2.4-(i%3)*3.2-rnd()*1.5;
-      var wtx=wt.clone(); wtx.needsUpdate=true; wtx.repeat.set(Math.max(1,Math.round((bw+bd)/2/1.8)),Math.max(2,Math.round(bh/2.7))); var wm=new THREE.MeshLambertMaterial({map:wtx,color:pal[i%pal.length]}); windowMats.push(wm);
-      var bb=new THREE.Mesh(GB(),wm); bb.scale.set(bw,bh,bd); put(bb,bx2,bh/2-0.5,bz,world,true,true);
+      var wtx=wt.clone(); wtx.needsUpdate=true; wtx.repeat.set(Math.max(1,Math.round((bw+bd)/2/1.8)),Math.max(2,Math.round((bh+13.7)/2.7))); var wm=new THREE.MeshLambertMaterial({map:wtx,color:pal[i%pal.length]}); windowMats.push(wm);
+      var bb=new THREE.Mesh(GB(),wm); var HH=bh+13.7; bb.scale.set(bw,HH,bd); put(bb,bx2,(bh-0.5-14.2)/2,bz,world,true,true);
       box(bw+0.12,0.14,bd+0.12,trimC[i%6],bx2,bh-0.43,bz);
       box(bw+0.04,0.12,bd+0.04,trimC[(i+2)%6],bx2,1.3,bz);
       if(i%3!==2){ var lx=bx2-bw*0.3, lz=bz+bd/2+0.45, lc=['#ff4f6d','#ffd23f','#3fc1ff','#7be04f','#ffffff','#ff9a3f']; box(bw*0.7,0.02,0.02,'#555',bx2,Math.min(bh-1.2,4.2),lz); for(var lk=0;lk<4;lk++) box(0.2,0.3,0.03,lc[(i+lk)%6],lx+lk*bw*0.17,Math.min(bh-1.2,4.2)-0.17,lz); }
@@ -125,13 +125,14 @@
       if(i%3===1){ var aw=box(bw*0.5,0.05,0.7,['#e0364a','#1fa6c4','#ffb81c','#3fbf6a','#a05ad8'][i%5],bx2-bw*0.15,1.3,bz+bd/2+0.35); aw.rotation.x=0.35; }
     }
     // mosque: minaret + dome (far left back)
-    var mx=-5.5, mz=-9; box(3,3.4,3,'#f3e7cf',mx+2.8,1.2,mz); var dome=new THREE.Mesh(new THREE.SphereGeometry(1.15,16,10,0,6.283,0,1.57),mat('#e9c56a')); put(dome,mx+2.8,2.9,mz,world); cyl(0.04,0.5,'#e9c56a',mx+2.8,4.15,mz);
+    var mx=-5.5, mz=-9; box(3,13.7,3,'#f3e7cf',mx+2.8,-7.35,mz); cyl(0.5,13.7,'#f6efe0',mx,-7.35,mz); box(3,3.4,3,'#f3e7cf',mx+2.8,1.2,mz); var dome=new THREE.Mesh(new THREE.SphereGeometry(1.15,16,10,0,6.283,0,1.57),mat('#e9c56a')); put(dome,mx+2.8,2.9,mz,world); cyl(0.04,0.5,'#e9c56a',mx+2.8,4.15,mz);
     cyl(0.32,7.2,'#f6efe0',mx,3.1,mz); cyl(0.5,0.12,'#d9c8a4',mx,5.1,mz); cyl(0.4,1.0,'#f6efe0',mx,5.7,mz); cone(0.5,1.1,'#3f9a6a',mx,6.8,mz); cyl(0.03,0.4,'#e9c56a',mx,7.5,mz);
     // trees on the left horizon
     decorate();
     // clouds
     for(var c2=0;c2<7;c2++){ var cg=new THREE.Group(); for(var q=0;q<4;q++){ var s=sph(1.1+rnd()*0.8,0.65+rnd()*0.3,0.9,'#ffffff',q*1.2-1.8,rnd()*0.4,rnd()*0.6,cg,false); s.material=mat('#ffffff',{emissive:'#7a8a99'}); } cg.position.set(-20+c2*8+rnd()*3,16+rnd()*6,-16-rnd()*18); cg.userData.sp=0.15+rnd()*0.2; world.add(cg); cloudG.push(cg); }
     mergeStatic();
+    try{ if(window.BLS_CITY) BLS_CITY.build(world,mergeDeep); }catch(e){ window.BLS_CITY_ERR=String(e.stack||e).slice(0,400); }
     world.traverse(function(o){ if(o.isMesh){ o.matrixAutoUpdate=false; o.updateMatrix(); } else if(o.isGroup){ o.updateMatrix(); } });
     cloudG.forEach(function(g){ g.matrixAutoUpdate=true; });
   }
