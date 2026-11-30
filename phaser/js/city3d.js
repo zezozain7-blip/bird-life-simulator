@@ -71,8 +71,12 @@
   function tree(p,x,z,i){ cy(p,0.1,0.14,1.1,'#7a4a28',x,YST+0.6,z); sp(p,0.75,['#34b83a','#46d04e','#2a9a32'][i%3],x,YST+1.7,z,1.1); sp(p,0.5,'#5ede62',x+0.3,YST+2.1,z+0.1); }
   function person(p,x,z,c){ cy(p,0.1,0.13,0.55,c,x,YST+0.45,z); sp(p,0.1,'#e8b894',x,YST+0.85,z); cy(p,0.06,0.06,0.3,'#3a4252',x,YST+0.1,z); }
   var VCM=new THREE.MeshLambertMaterial({vertexColors:true});
-  function mergeOwn(g,glow){ g.updateMatrixWorld(true); var pos=[],nor=[],col=[],idx=[],off=0,v=new THREE.Vector3(),nm=new THREE.Matrix3(),list=[];
-    g.traverse(function(o){ if(o.isMesh&&(!!o.userData.glow)===!!glow) list.push(o); });
+  function mergeOwn(g,glow){ g.updateMatrixWorld(true); var list=[]; g.traverse(function(o){ if(o.isMesh&&(!!o.userData.glow)===!!glow) list.push(o); });
+    if(glow) return mergeList(list,true);
+    // m25: split the solid city into 14-unit grid chunks so the renderer can frustum-cull what is off-screen (was one 44k-tri mesh that always drew)
+    var cells={}, grp=new THREE.Group(); list.forEach(function(o){ var k=Math.floor(o.matrixWorld.elements[12]/14)+','+Math.floor(o.matrixWorld.elements[14]/14); (cells[k]||(cells[k]=[])).push(o); });
+    Object.keys(cells).forEach(function(k){ var m=mergeList(cells[k],false); m.frustumCulled=true; m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox(); grp.add(m); }); return grp; }
+  function mergeList(list,glow){ var pos=[],nor=[],col=[],idx=[],off=0,v=new THREE.Vector3(),nm=new THREE.Matrix3();
     list.forEach(function(o){ var G=o.geometry,P=G.attributes.position,N=G.attributes.normal,c=o.material.color; nm.getNormalMatrix(o.matrixWorld);
       for(var i=0;i<P.count;i++){ v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld); pos.push(v.x,v.y,v.z); v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize(); nor.push(v.x,v.y,v.z); col.push(c.r,c.g,c.b); }
       for(var j=0;j<G.index.count;j++) idx.push(G.index.getX(j)+off); off+=P.count; });
@@ -127,7 +131,7 @@
     for(var bo=0;bo<6;bo++){ cy(g,0.07,0.07,0.5,'#e8b83a',-2.5+bo*5.5,YST+0.4,15.0,6); }
     bx(g,1.4,0.1,0.4,'#8a5a30',11.5,YST+0.5,13.5); bx(g,1.4,0.3,0.06,'#8a5a30',11.5,YST+0.75,13.3); bx(g,0.08,0.45,0.35,'#3a3f48',10.9,YST+0.25,13.5); bx(g,0.08,0.45,0.35,'#3a3f48',12.1,YST+0.25,13.5);
     var gm=mergeOwn(g,true); gm.name='cityGlow'; gm.frustumCulled=false; world.add(gm); glowMesh=gm; setNight(nightState);
-    var m=mergeOwn(g); m.name='city'; m.frustumCulled=false; world.add(m); return m;
+    var m=mergeOwn(g); m.name='city'; world.add(m); return m;
   }
   window.BLS_CITY={build:build,setNight:setNight};
 })();
