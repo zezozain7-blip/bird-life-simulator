@@ -513,7 +513,7 @@
     else if(kind==='dust'){ var gr=x.createRadialGradient(0,0,2,0,0,26); gr.addColorStop(0,'rgba(214,196,164,0.75)'); gr.addColorStop(1,'rgba(214,196,164,0)'); x.fillStyle=gr; x.beginPath(); x.arc(0,0,26,0,6.3); x.fill(); }
     else { x.fillStyle='#e6b84a'; x.beginPath(); x.ellipse(0,0,10,6,0.5,0,6.3); x.fill(); }
     var t=new THREE.CanvasTexture(c); PT[kind]=t; return t; }
-  function spawn(kind,x,y,z,n,o){ o=o||{}; for(var i=0;i<n;i++){ if(pool.length>120) return; var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ptex(kind),transparent:true,depthWrite:false})); var s=(o.s||0.3)*(0.8+Math.random()*0.5); sp.scale.set(s,s,1); sp.position.set(x+(Math.random()-0.5)*(o.sp||0.3),y,z+(Math.random()-0.5)*(o.sp||0.3)); sp.userData={vx:(Math.random()-0.5)*(o.vx||0.5),vy:(o.vy||1.0)*(0.6+Math.random()*0.7),vz:(Math.random()-0.5)*(o.vx||0.5),g:o.g||0,life:(o.life||1.3)*(0.7+Math.random()*0.6),t:0}; dyn.add(sp); pool.push(sp); } }
+  function spawn(kind,x,y,z,n,o){ o=o||{}; for(var i=0;i<n;i++){ if(pool.length>(window.BLS_PCAP||120)) return; var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ptex(kind),transparent:true,depthWrite:false})); var s=(o.s||0.3)*(0.8+Math.random()*0.5); sp.scale.set(s,s,1); sp.position.set(x+(Math.random()-0.5)*(o.sp||0.3),y,z+(Math.random()-0.5)*(o.sp||0.3)); sp.userData={vx:(Math.random()-0.5)*(o.vx||0.5),vy:(o.vy||1.0)*(0.6+Math.random()*0.7),vz:(Math.random()-0.5)*(o.vx||0.5),g:o.g||0,life:(o.life||1.3)*(0.7+Math.random()*0.6),t:0}; dyn.add(sp); pool.push(sp); } }
   function stepParts(dt){ for(var i=pool.length-1;i>=0;i--){ var p=pool[i],u=p.userData; u.t+=dt; u.vy-=u.g*dt; p.position.x+=u.vx*dt; p.position.y+=u.vy*dt; p.position.z+=u.vz*dt; p.material.opacity=Math.max(0,1-u.t/u.life); if(u.t>=u.life){ dyn.remove(p); p.material.dispose(); pool.splice(i,1); } } }
 
   // ---------- camera
@@ -550,7 +550,7 @@
     moon.intensity=0.35*(1-dayF);
     lantern.material.color.set(dayF<0.4?'#ffd27a':'#e9d7a0');
     var win=dayF<0.4; if(window.BLS_CITY&&win!==light._cw){ light._cw=win; BLS_CITY.setNight(win); } windowMats.forEach(function(m){ m.emissive=m.emissive||new THREE.Color(); m.emissive.set(win?'#b98c3c':'#000000'); });
-    scene.fog.near=22; scene.fog.far=75;
+    scene.fog.near=22; scene.fog.far=window.BLS_FOGFAR||75;
   }
 
   // ---------- main frame
@@ -604,6 +604,12 @@
   function badgePts(){ var out=[], G=Sim.G; G.birds.forEach(function(b){ var o=birdObjs[b.id]; if(o) out.push({t:'p',id:b.id,p:V2.set(b.y,b.z+0.62*o.root.scale.x/0.8+0.25,b.x).clone()}); });
     avList.forEach(function(o,n){ if(o.g&&o.k){ out.push({t:'a',k:o.k,n:n,p:new THREE.Vector3(o.g.position.x,o.g.position.y+0.42*(o.sz||1)+0.1,o.g.position.z)}); } }); return out; }
   function projPt(v){ V2.copy(v).project(camera); return [(V2.x+1)/2*W,(1-V2.y)/2*H,V2.z]; }
+  var QL={low:{dpr:0.8,shadow:0,map:1024,fog:50,pcap:30,fps:30},medium:{dpr:1,shadow:1,map:1024,fog:65,pcap:70,fps:45},high:{dpr:99,shadow:1,map:2048,fog:80,pcap:120,fps:0}};
+  function setQuality(q){ var c=QL[q]||QL.medium; var mobile=/Android|iPhone|iPad/i.test(navigator.userAgent); if(!renderer) return null;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,c.dpr===99?(mobile?1.5:2):c.dpr)); renderer.setSize(W,H);
+    if(sun){ sun.castShadow=!!c.shadow; if(c.shadow&&sun.shadow.mapSize.x!==c.map){ sun.shadow.mapSize.set(c.map,c.map); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; } } }
+    scene.traverse(function(o){ if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.needsUpdate=true; }); } });
+    window.BLS_FOGFAR=c.fog; window.BLS_PCAP=c.pcap; window.BLS_FPSCAP=c.fps; return c; }
   function toScreen(wx,wy,wz){ V2.set(wy,wz||0,wx).project(camera); return [(V2.x+1)/2*W,(1-V2.y)/2*H]; }
   function gridAt(sx,sy){ var g=groundAt(sx,sy); return g?{x:g.z,y:g.x}:{x:0,y:0}; }
   function pick(sx,sy){
@@ -622,7 +628,7 @@
     el.style.touchAction='none';
     el.addEventListener('pointerdown',function(e){ el.setPointerCapture(e.pointerId); ptrs[e.pointerId]={x:e.clientX,y:e.clientY}; if(pts().length===1){ moved=false; start={x:e.clientX,y:e.clientY}; } else { moved=true; lastD=0; lastA=null; } cam.tx=null; });
     el.addEventListener('pointermove',function(e){ var p=ptrs[e.pointerId]; if(!p) return; var ps=pts();
-      if(ps.length===1){ var dx=e.clientX-p.x, dy=e.clientY-p.y; if(!moved&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>8) moved=true; if(moved){ follow=false; var m=2*CS.dist*Math.tan(FOV*Math.PI/360)/H; var sy=Math.sin(CS.yaw), cy=Math.cos(CS.yaw); CS.gx-= (dx*cy - dy*sy*Math.sin(CS.pitch)*0)*m*1.0; CS.gz-= (dx*(-sy) + dy*cy/Math.max(0.35,Math.sin(CS.pitch)))*m*1.0; CS.gx-=dy*sy/Math.max(0.35,Math.sin(CS.pitch))*m; } p.x=e.clientX; p.y=e.clientY; }
+      if(ps.length===1){ var dx=e.clientX-p.x, dy=e.clientY-p.y; if(!moved&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>8) moved=true; if(moved){ follow=false; var iv=window.BLS_CAMINV?-1:1; dx*=iv; dy*=iv; var m=2*CS.dist*Math.tan(FOV*Math.PI/360)/H*(window.BLS_CAMSENS||1); var sy=Math.sin(CS.yaw), cy=Math.cos(CS.yaw); CS.gx-= (dx*cy - dy*sy*Math.sin(CS.pitch)*0)*m*1.0; CS.gz-= (dx*(-sy) + dy*cy/Math.max(0.35,Math.sin(CS.pitch)))*m*1.0; CS.gx-=dy*sy/Math.max(0.35,Math.sin(CS.pitch))*m; } p.x=e.clientX; p.y=e.clientY; }
       else if(ps.length>=2){ p.x=e.clientX; p.y=e.clientY; var d=Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y), a=Math.atan2(ps[1].y-ps[0].y,ps[1].x-ps[0].x); var zr=lastD?d/lastD:1; if(lastD){ zr=Math.max(0.93,Math.min(1.07,zr)); cam.z=Math.max(0.9,Math.min(3,cam.z*zr)); } lastD=d; if(lastA!==null){ var da=angDiff(lastA,a); if(Math.abs(zr-1)<0.012&&Math.abs(da)<0.25) CS.gyaw=Math.max(-0.7,Math.min(0.7,CS.gyaw-da*0.8)); } lastA=a; } });
     function up(e){ var was=ptrs[e.pointerId]; delete ptrs[e.pointerId]; lastD=0; lastA=null; if(was&&!moved&&Object.keys(ptrs).length===0){ var hit=pick(e.clientX,e.clientY); if(BLS.UI) BLS.UI.onPick(hit); } }
     el.addEventListener('pointerup',up); el.addEventListener('pointercancel',function(e){ delete ptrs[e.pointerId]; lastD=0; lastA=null; });
@@ -662,7 +668,7 @@
   function watchSky(){ home=null; follow=false; cam.tx=6.5; cam.ty=3.0; cam.tz=0.8; CS.gpitch=0.3; setTimeout(function(){ CS.gpitch=0.84; },6000); }
   BLS.OBST=OBST; BLS.Scene={ statics:STAT, statObstacles:statObstacles, Port2:null, init:init, frame:frame, rebuild:function(){}, restore:restore, fx:fx, watchSky:watchSky, focus:focus, center:center, cam:cam, fitZoom:function(){ return 1; },
     select:function(id){ sel=id; if(id<0) follow=false; }, setFollow:function(v){ follow=v; }, isFollow:function(){ return follow; }, get sel(){ return sel; },
-    toScreen:toScreen, badgePts:badgePts, projPt:projPt, pick:pick, gridAt:gridAt, particles:function(){ return {live:pool.length,cap:120,spawn:function(){}}; }, stats:stats, is3D:true, camState:CS };
+    toScreen:toScreen, setQuality:setQuality, badgePts:badgePts, projPt:projPt, pick:pick, gridAt:gridAt, particles:function(){ return {live:pool.length,cap:120,spawn:function(){}}; }, stats:stats, is3D:true, camState:CS };
   // 2D particle burst of the old scene is not used in 3D; keep the DOM effects (coins, level card)
   if(BLS.FX){ BLS.FX.burst=function(kind){ if(kind==='spark') fx('spark'); }; BLS.FX.draw=function(){}; }
 })();

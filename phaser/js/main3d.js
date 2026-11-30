@@ -54,7 +54,8 @@
   var last=performance.now(), acc=0, n=0, t0=last;
   function loop(now){
     requestAnimationFrame(loop);
-    var dt=Math.min(1000,now-last)/1000; last=now;
+    if(window.BLS_FPSCAP&&now-last<1000/window.BLS_FPSCAP-3) return;
+    var dt=Math.min(1000,now-last)/1000; last=now; window.BLS_FRAME_DT=dt;
     if(document.hidden) return;
     Sim.update(dt); avoid(); SC.frame(now);
     S.frames++; n++; if(now-t0>1000){ S.fps=Math.round(n*1000/(now-t0)*10)/10; n=0; t0=now; }
