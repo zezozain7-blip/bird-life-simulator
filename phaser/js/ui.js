@@ -86,6 +86,7 @@ BLS.UI = (function(){
       +((b.dis||b.iso)?'<div class="row"><button class="btn2 alt" id="a-iso">🏥 '+T(b.iso?'iso_off':'iso_btn')+'</button></div>':'')+'<div class="row"><button class="btn2 alt" id="a-pair">'+(mate?'💔 '+T('unpair'):'❤ '+T('pair'))+'</button><button class="btn2 alt" id="a-follow">🎥 '+T('follow')+'</button><button class="btn2 alt" id="a-tree">🌳 '+T('tree')+'</button></div>'
       +'<div class="row"><input class="name" id="a-name" value="'+esc(b.name)+'" maxlength="14"><button class="btn2 alt" id="a-ren" style="flex:0 0 auto">'+T('rename')+'</button></div>'
       +'<div class="row"><button class="btn2 red" id="a-sell">'+T('sell')+' · 🪙 '+Sim.sellPrice(b)+'</button></div>';
+    if(window.BLS_3D&&window.BLS_BADGE) try{ h+=BLS_BADGE.pgInfoHtml(b); }catch(e){}
     open('bird',T('my_birds'),h,{id:id}); $('pt').appendChild(portrait(b,120));
     $('a-feed').onclick=function(){ Sim.feedBird(b); showBird(id,1); };
     $('a-water').onclick=function(){ Sim.waterBird(b); showBird(id,1); };
@@ -196,6 +197,7 @@ BLS.UI = (function(){
       h+='<div class="note">'+T('aviary')+': <b dir="ltr">'+Sim.avCount()+' / '+BLS.AVIARY_CAP+'</b><br>'+T('aviary_info')+'</div>';
       h+=sec(T('tab_aviary'), Object.keys(BLS.SPECIES).map(function(k){ var s=BLS.SPECIES[k], lock=G.level<s.lv, n=a[k]||0;
         return item(slot('sp:'+k),T('sp_'+k),T('av_own')+': '+n,lock?lockBtn(s.lv):priceBtn('av:'+k,s.price,T('pair_w')),s.price>=600?T('rare'):'',(lock?'locked ':'')+(s.price>=600?'gold':'')); }).join(''));
+      if(window.BLS_3D&&window.BLS_BADGE) try{ h+=BLS_BADGE.aviaryInfoHtml(); }catch(e){}
     } else if(tab==='gear'){
       function gear(id,name,desc,cost,owned){ return item(gArt(id),name,desc,owned?'<button class="buy owned" disabled>✔ '+T('up_owned')+'</button>':priceBtn('gear:'+id,cost),'',owned?'done':''); }
       var nf=G.nestsOpen>=C.NEST_COUNT, pf=G.perches.length>=BLS.LAYOUT.perchSpots.length;

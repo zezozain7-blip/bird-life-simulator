@@ -20,7 +20,7 @@
   function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
   var layer, pool=[], card;
   function kv(a,b){ return '<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px dashed #d8c39a"><span>'+a+'</span><b><bdi>'+b+'</bdi></b></div>'; }
-  function showCard(html){ if(!card){ card=document.createElement('div'); card.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:60;background:rgba(30,20,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;touch-action:manipulation';
+  function showCard(html){ if(!card){ card=document.createElement('div'); card.style.cssText='position:fixed;left:0;right:0;top:0;bottom:0;z-index:200;background:rgba(30,20,10,.55);display:flex;align-items:center;justify-content:center;padding:16px;touch-action:manipulation';
       card.addEventListener('click',function(e){ if(e.target===card) card.style.display='none'; }); document.body.appendChild(card); }
     var rtl=lang()==='ar'; card.innerHTML='<div style="background:#fff6dc;border:3px solid #7a4e2c;border-radius:16px;max-width:360px;width:100%;max-height:80vh;overflow:auto;padding:14px;color:#3a2410;font-size:14px;line-height:1.5;direction:'+(rtl?'rtl':'ltr')+'">'+html+'<button id="bdg-x" style="margin-top:10px;width:100%;padding:10px;border-radius:12px;border:2px solid #5a3a1c;background:#a8764a;color:#fff;font-weight:800;font-size:15px">'+(rtl?'تمام':'OK')+'</button></div>'; card.style.display='flex'; card.querySelector('#bdg-x').onclick=function(){ card.style.display='none'; }; }
   function sec(t){ return '<div style="font-weight:800;margin:8px 0 2px">'+t+'</div>'; }
@@ -52,7 +52,13 @@
     pts.forEach(function(d){ var el=pool[used]||mk(); used++; el._d=d; var s=S.projPt(d.p); var ok=s[2]<1&&s[0]>8&&s[0]<window.innerWidth-8&&s[1]>90&&s[1]<window.innerHeight-70;
       if(ok){ el.style.display='block'; el.style.transform='translate('+Math.round(s[0]-11)+'px,'+Math.round(s[1]-11)+'px)'; } else el.style.display='none'; });
     for(var i=used;i<pool.length;i++){ pool[i].style.display='none'; pool[i]._d=null; } }
-  function init(){ layer=document.createElement('div'); layer.id='bird-badges'; layer.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none'; document.body.appendChild(layer); requestAnimationFrame(tick); }
-  window.BLS_BADGE={FACTS:FACTS,avCard:avCard,pgCard:pgCard};
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else setTimeout(init,400);
+  function initOff(){ layer=document.createElement('div'); layer.id='bird-badges'; layer.style.cssText='position:fixed;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none'; document.body.appendChild(layer); requestAnimationFrame(tick); }
+  function pgInfoHtml(b){ var Sim=BLS.Sim, ar=lang()==='ar', Gen=BLS.Gen, br=Gen.breedOf(b.g), B=BLS.BREEDS[br]||{};
+    return '<div class="kv"><span><b>'+(ar?'عن السلالة':'About the breed')+'</b></span><span></span></div>'
+     +(B.pp?'<div class="kv"><span>'+(ar?'سعر الزوج في السوق (جنيه)':'Market price of a pair (EGP)')+'</span><span><bdi>'+B.pp+' ('+(['baladi','king','roman','fantail','homer'].indexOf(br)>=0?(ar?'من قوائم منشورة':'published lists'):(ar?'تقدير':'ESTIMATE'))+')</bdi></span></div>':'')
+     +'<div class="kv"><span>'+(ar?'مستوى الفتح':'Unlock level')+'</span><span>'+(B.lv||1)+'</span></div>'
+     +'<div style="font-size:12px;opacity:.7;margin:2px 0 6px">'+(ar?'معلومات تاريخية عن السلالة لسه ما اتراجعتش (غير مؤكد).':'Historical facts about the breed are not verified yet (unverified).')+'</div>'; }
+  function aviaryInfoHtml(){ var ar=lang()==='ar', h='<div class="sec" style="margin-top:10px"><b>'+(ar?'ℹ️ معلومات عن الأنواع':'ℹ️ Species info')+'</b></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">';
+    Object.keys(BLS.SPECIES).forEach(function(k){ h+='<button class="btn2 alt" style="flex:0 0 auto;padding:6px 10px" onclick="BLS_BADGE.avCard(\''+k+'\')">'+esc(ar?BLS.SPECIES[k].ar:BLS.SPECIES[k].en)+'</button>'; }); return h+'</div>'; }
+  window.BLS_BADGE={FACTS:FACTS,avCard:avCard,pgCard:pgCard,pgInfoHtml:pgInfoHtml,aviaryInfoHtml:aviaryInfoHtml};
 })();
