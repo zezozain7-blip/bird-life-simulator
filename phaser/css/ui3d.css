@@ -36,3 +36,9 @@ body.ui2 #sheet .btn2{background:linear-gradient(#7fd85a,#3fa22a)!important;bord
 body.ui2 #sheet .btn2:disabled,body.ui2 #sheet .btn2.dis{background:linear-gradient(#cdbf9f,#a89874)!important;border-color:#6d5f40!important;box-shadow:0 4px 0 #6d5f40!important;color:#f3ead2!important}
 body.ui2 #sheet .tabs{background:linear-gradient(#a56c36,#7c4c26)!important;border:4px solid #3b2a1e!important;box-shadow:inset 0 3px 5px rgba(0,0,0,.4)!important}
 body.ui2 #sheet .tabs .tab:not(.on),body.ui2 #sheet .tabs .tab:not(.on) small,body.ui2 #sheet .tabs .tab:not(.on) svg{color:#fff0cc!important;text-shadow:0 1px 0 #3b2a1e}
+/* m35: management sheet buttons in the wood style */
+body.ui2 #sheet .btn2{background:linear-gradient(#ffb15a,#ee7c2a)!important;border:3px solid #7a3a10!important;color:#fff!important;text-shadow:0 2px 0 #7a3a10;box-shadow:0 4px 0 #7a3a10,inset 0 2px 0 rgba(255,255,255,.55)!important}
+body.ui2 #sheet .btn2.alt{background:repeating-linear-gradient(92deg,transparent 0 7px,rgba(60,32,12,.14) 7px 8px),linear-gradient(#c88a4c,#8f5a2c)!important;border:3px solid #3b2a1e!important;color:#fff3d6!important;text-shadow:0 2px 0 #3b2a1e;box-shadow:0 4px 0 #2a1c12,inset 0 2px 0 rgba(255,232,180,.55)!important}
+body.ui2 #sheet .btn2.red{background:linear-gradient(#ff7a6a,#d63a2c)!important;border:3px solid #7a1a12!important;box-shadow:0 4px 0 #7a1a12,inset 0 2px 0 rgba(255,255,255,.5)!important}
+body.ui2 #sheet .btn2:active{transform:translateY(3px);box-shadow:0 1px 0 #2a1c12!important}
+body.ui2 #sheet .btn2:disabled,body.ui2 #sheet .btn2.dis,body.ui2 #sheet .buy:disabled{background:repeating-linear-gradient(135deg,rgba(255,255,255,.12) 0 6px,transparent 6px 12px),linear-gradient(#b9a98a,#8f805f)!important;border:3px solid #5d5038!important;color:#f3ead2!important;text-shadow:0 1px 0 #4a3f2a;box-shadow:0 3px 0 #5d5038!important}
