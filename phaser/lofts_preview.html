@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#6fd0ff"><script src="three.min.js"></script><script>window.BLS={};</script><script src="js/lofts3d.js"></script><script>
+var W=innerWidth,H=innerHeight,r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.appendChild(r.domElement);
+var sc=new THREE.Scene();sc.background=new THREE.Color('#9fdcff');sc.add(new THREE.HemisphereLight('#d3ecff','#cfa878',0.8));var d=new THREE.DirectionalLight('#fff0c8',1.0);d.position.set(5,10,8);sc.add(d);
+BLS_LOFTS.list.forEach(function(L,i){var g=new THREE.Group();L.build(g);g.position.set((i%5)*5.6-11.2,0,-((i/5)|0)*6+6);sc.add(g);});
+var cam=new THREE.PerspectiveCamera(32,W/H,0.1,200);cam.position.set(0,20,30);cam.lookAt(0,1,0);r.render(sc,cam);document.title='ready';
+</script>

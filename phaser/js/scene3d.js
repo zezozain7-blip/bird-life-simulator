@@ -43,7 +43,8 @@
   var BARREL={x:3.9,z:9.3};
   // ---------- movable environment props: each is built once (code only), merged into ONE mesh, and offset from its home spot.
   // sim coords: x = depth (scene z), y = lateral (scene x). Saved as G.mv = {key:[x,y]}.
-  var STAT=[];
+  var STAT=[], shellM=[], styleG=null, curLoft='';
+  function applyLoft(G){ var k=G.loftStyle||''; if(k===curLoft) return; curLoft=k; if(styleG){ world.remove(styleG); styleG.traverse(function(m){ if(m.isMesh) m.geometry.dispose(); }); styleG=null; } var ok=k&&window.BLS_LOFTS&&BLS_LOFTS.keys.indexOf(k)>=0; if(ok){ var g=new THREE.Group(); BLS_LOFTS.shell(k,g); styleG=mergeDeep(g); styleG.position.set(3.325,0,1.475); world.add(styleG); } shellM.forEach(function(m){ m.visible=!ok; }); }
   function stat(k,ar,sx,sz,r,h,fn){ var tmp=new THREE.Group(), w0=world; world=tmp; try{ fn(); } finally { world=w0; } var g=mergeDeep(tmp,/^(palm|fan|tree|cyp|bush)/.test(k)?VCS:null); scene.add(g); STAT.push({k:k,ar:ar,ox:sz,oy:sx,x:sz,y:sx,r:r,h:h,g:g}); }
   function mv(k,ar,sx,sz,r,h,fn){ stat(k,ar,sx,sz,r,h,fn); }
   function syncStat(G){ var M=G&&G.mv||{}; STAT.forEach(function(s){ var p=M[s.k]; s.x=p?p[0]:s.ox; s.y=p?p[1]:s.oy; var E=window.BLS_EDIT, lift=(E&&E.on&&E.drag&&E.drag.id==='s_'+s.k)?0.22:0;
@@ -60,11 +61,13 @@
     wall(8,0.55,18,0.35,1.2); wall(-0.85,6.7,0.35,12.6,1.0); wall(16.85,6.7,0.35,12.6,1.0); wall(8,12.85,18,0.3,0.42);
     // loft
     var wd=new THREE.MeshLambertMaterial({map:woodT,color:'#ffffff'}), dk=mat('#4a2e1c'), wdD=mat('#8a5a30');
+    var _sh0=world.children.length;
     box(4.65,2.3,1.15,wd,3.325,1.15,1.475);                                  // back body
     box(4.65,0.12,0.6,wdD,3.325,0.06,2.3);                                    // plinth
     var rf=new THREE.MeshLambertMaterial({map:roofT,color:'#ffffff'}); rf.map.repeat.set(5,1);
     box(5.6,0.3,2.9,rf,3.3,2.45,1.75);                                        // roof slab (birds perch at y=2.72)
     box(5.7,0.1,0.18,wdD,3.3,2.64,3.2); box(5.7,0.1,0.14,wdD,3.3,2.57,0.4);
+    shellM=world.children.slice(_sh0);
     for(var r=0;r<3;r++){ box(4.65,0.07,0.62,wdD,3.325,NEST_Y[0]-0.035+r*0.9,2.31,world,false); }  // shelves
     box(4.65,0.07,0.62,wdD,3.325,2.25,2.31);
     for(var d=0;d<5;d++){ var vx=1.2+d*1.05; for(var rw=0;rw<2;rw++) box(0.07,0.82,0.6,wdD,vx,NEST_Y[rw]+0.38,2.3); }
@@ -536,8 +539,8 @@
     sun.position.set(8-Math.cos(a)*20,4+Math.sin(a)*18,4+(1-dayF)*0);
     sun.target.position.set(7,0,6); sun.target.updateMatrixWorld();
     var warm=(h<8||h>16.5)?new THREE.Color('#ffc58a'):new THREE.Color('#fff0c8');
-    sun.color.copy(warm); sun.intensity=1.45*dayF;
-    hemi.intensity=0.55+0.42*dayF; hemi.color.copy(lerpC('#556a9a','#d3ecff',dayF)); hemi.groundColor.copy(lerpC('#2a2f3f','#cfa878',dayF));
+    sun.color.copy(warm); sun.intensity=1.15*dayF;
+    hemi.intensity=0.5+0.3*dayF; hemi.color.copy(lerpC('#556a9a','#d3ecff',dayF)); hemi.groundColor.copy(lerpC('#2a2f3f','#cfa878',dayF));
     moon.intensity=0.35*(1-dayF);
     lantern.material.color.set(dayF<0.4?'#ffd27a':'#e9d7a0');
     var win=dayF<0.4; windowMats.forEach(function(m){ m.emissive=m.emissive||new THREE.Color(); m.emissive.set(win?'#b98c3c':'#000000'); });
@@ -581,7 +584,7 @@
     Object.keys(birdObjs).forEach(function(id){ if(!seen[id]){ killBird(birdObjs[id]); delete birdObjs[id]; } });
     // selection ring
     var sb=sel>=0?Sim.bird(sel):null; selRing.visible=!!sb; if(sb){ selRing.position.set(sb.y,0.03,sb.x); var pulse=1+0.06*Math.sin(t*5); selRing.scale.set(pulse,pulse,1); }
-    syncProps(G,t); syncDecor(G); SW.value=t; stepAviary(t,dt,G); syncStat(G); editRings(); weather(G,dt); stepParts(dt);
+    applyLoft(G); syncProps(G,t); syncDecor(G); SW.value=t; stepAviary(t,dt,G); syncStat(G); editRings(); weather(G,dt); stepParts(dt);
     cloudG.forEach(function(g){ g.position.x+=g.userData.sp*dt; if(g.position.x>40) g.position.x=-40; g.updateMatrix(); });
     // couples that coo show hearts now and then (same rule as the 2D scene)
     G.birds.forEach(function(b){ if(b.st==='coo'&&Math.random()<dt*1.2) spawn('heart',b.y,b.z+0.8,b.x,1,{s:0.35,vy:0.8,life:1.5}); });
