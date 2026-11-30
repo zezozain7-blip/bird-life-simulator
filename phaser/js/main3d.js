@@ -1,3 +1,4 @@
+window.BLS_FREEZE=/[?&]freeze=1(&|$)/.test(location.search); /* test-only: ?freeze=1 stops the sim so a bird can be photographed */
 // Bird Life Simulator, 3D build (Three.js). Same game logic and HTML UI; the scene is scene3d.js.
 (function(){
   window.BLS_PORT_MODE=true;
@@ -57,7 +58,7 @@
     if(window.BLS_FPSCAP&&now-last<1000/window.BLS_FPSCAP-3) return;
     var dt=Math.min(1000,now-last)/1000; last=now; window.BLS_FRAME_DT=dt;
     if(document.hidden) return;
-    Sim.update(dt); avoid(); SC.frame(now);
+    if(!(window.BLS_FREEZE&&!SC.__unfreeze)) Sim.update(dt); avoid(); SC.frame(now);
     S.frames++; n++; if(now-t0>1000){ S.fps=Math.round(n*1000/(now-t0)*10)/10; n=0; t0=now; }
   }
   requestAnimationFrame(loop);

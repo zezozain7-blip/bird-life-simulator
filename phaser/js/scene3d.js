@@ -620,7 +620,7 @@
     var cp=Math.cos(CS.pitch);
     camera.position.set(CS.tx+Math.sin(CS.yaw)*cp*dist, tyE+Math.sin(CS.pitch)*dist, CS.tz+Math.cos(CS.yaw)*cp*dist);
     if(camera.position.y<1.4) camera.position.y=1.4; if(camera.position.z>27) camera.position.z=27;
-    camera.lookAt(CS.tx,tyE,CS.tz); camera.updateMatrixWorld();
+    camera.lookAt(CS.tx,tyE,CS.tz); camera.updateMatrixWorld(); if(window.BLS_FREEZE&&window.BLS_CAMOVR){ var _o=window.BLS_CAMOVR; camera.position.set(_o[0],_o[1],_o[2]); camera.lookAt(_o[3],_o[4],_o[5]); camera.updateMatrixWorld(); }
   }
 
   // ---------- sky + light by hour
