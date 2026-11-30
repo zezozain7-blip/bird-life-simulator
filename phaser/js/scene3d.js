@@ -41,7 +41,7 @@
   function texNum(n){ return ctex(32,32,function(c,w,h){ c.fillStyle='#f3e2bd'; c.fillRect(0,0,w,h); c.strokeStyle='#6a4426'; c.lineWidth=3; c.strokeRect(1,1,w-2,h-2); c.fillStyle='#4a2e1c'; c.font='bold 22px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(String(n),16,17); }); }
 
   // ---------- static world
-  var OBSTX=null, nestG=[], nestDoor=[], nestStraw=[], eggPool=[], feedG=[], waterG=[], perchG=[], dirtI, barrelG, barrelFill, aviaryG, avBG, avList=[], avSig='', selRing, lantern, tankMeshes=[], cloudG=[], windowMats=[];
+  var OBSTX=null, nestG=[], nestDoor=[], nestStraw=[], eggPool=[], feedG=[], waterG=[], perchG=[], dirtI, barrelG, barrelFill, aviaryG, avBG, avList=[], avSig='', selRing, lantern, tankMeshes=[], farLOD=null, cloudG=[], windowMats=[];
   var NEST_Y=[0.45,1.35], NX=[1.75,2.8,3.85,4.9];
   var BARREL={x:3.9,z:9.3};
   // ---------- movable environment props: each is built once (code only), merged into ONE mesh, and offset from its home spot.
@@ -91,7 +91,7 @@
     // water tank (grey drum on a stand) + planters, as in the 2D yard
     stat('tank','تانك المية',9.0,1.6,0.7,1.8,function(){ G3(BLS_GPT.tank(),9.0,1.6,1.0);});
     // planter bed, right front
-    [0,1,2].forEach(function(n){ var cx=9.4+n*2.6; stat('planter'+n,'حوض زرع '+(n+1),cx,10.9,1.1,1.0,function(){ box(2.5,0.35,1.3,'#9d6a3c',cx,0.18,10.9); box(2.3,0.05,0.95,'#5a3a22',cx,0.37,10.9,world,false); for(var b=0;b<5;b++){ var bx=cx-1.0+b*0.5, bc=['#34b83a','#46d04e','#2a9a32'][b%3]; var pb=BLS_GPT.bush(); pb.scale.set(0.95+hash(b+n)*0.3,0.9+hash(b+n*3)*0.5,0.95); pb.rotation.y=b*1.3+n; pb.position.set(bx,0.36,10.9+(b%2?0.18:-0.12)); world.add(pb); if(b%2===0) sph(0.07,0.07,0.07,['#ff6a6a','#ffd45e','#fff','#ff9a3d'][(b+n)%4],bx+0.1,0.82+hash(b+9)*0.1,10.95+(b%2?0.3:-0.05),world,false); } }); });
+    [0,1,2].forEach(function(n){ var cx=9.4+n*2.6; stat('planter'+n,'حوض زرع '+(n+1),cx,10.9,1.1,1.0,function(){ box(2.5,0.35,1.3,'#9d6a3c',cx,0.18,10.9); box(2.3,0.05,0.95,'#5a3a22',cx,0.37,10.9,world,false); for(var b=0;b<5;b+=2){ var bx=cx-1.0+b*0.5, bc=['#34b83a','#46d04e','#2a9a32'][b%3]; var pb=BLS_GPT.bush(); pb.scale.set(1.5+hash(b+n)*0.3,1.3+hash(b+n*3)*0.5,1.5); pb.rotation.y=b*1.3+n; pb.position.set(bx,0.36,10.9+(b%2?0.18:-0.12)); world.add(pb); if(b%2===0) sph(0.07,0.07,0.07,['#ff6a6a','#ffd45e','#fff','#ff9a3d'][(b+n)%4],bx+0.1,0.82+hash(b+9)*0.1,10.95+(b%2?0.3:-0.05),world,false); } }); });
 
     // pots and palms
     function pot(x,z,s){ cyl(0.26*s,0.36*s,'#c8683c',x,0.18*s,z); cyl(0.3*s,0.06*s,'#d9794a',x,0.38*s,z); sph(0.25*s,0.22*s,0.25*s,'#46d04e',x,0.55*s,z); }
@@ -139,7 +139,7 @@
       if(i%2===0){ var nfl=Math.max(1,Math.floor(bh/3)); for(var fl=1;fl<=nfl&&fl<4;fl++){ var by=fl*2.7-0.9; if(by>bh-1) break; box(bw*0.55,0.09,0.42,'#cdb690',bx2,by,bz+bd/2+0.21); box(bw*0.55,0.3,0.03,'#7a6a58',bx2,by+0.17,bz+bd/2+0.4); } }
       // m25 skyline relief: corner pilasters, floor band courses, parapet lip, roof bulkhead / antenna on the front (+z) face
       [-1,1].forEach(function(sx){ box(0.22,HH,0.22,'#f6ead0',bx2+sx*bw/2,(bh-0.5-14.2)/2,bz+bd/2+0.02); });
-      for(var bnd=0;bnd<5;bnd++){ var byb=-11+bnd*(bh+12)/5; if(byb<bh-1.5) box(bw+0.1,0.14,0.2,'#f1e2bc',bx2,byb,bz+bd/2+0.04); }
+      for(var bnd=0;bnd<3;bnd++){ var byb=-9+bnd*(bh+10)/3; if(byb<bh-1.5) box(bw+0.1,0.14,0.2,'#f1e2bc',bx2,byb,bz+bd/2+0.04); }
       box(bw+0.3,0.22,bd+0.3,'#efe2c0',bx2,bh-0.2,bz); if(i%2===0){ box(bw*0.3,0.8,bd*0.3,'#e3d2a8',bx2+bw*0.2,bh+0.4,bz-bd*0.15); } if(i%3===0){ cyl(0.02,2.0,'#6b6f78',bx2-bw*0.3,bh+1.0,bz); box(0.6,0.03,0.03,'#6b6f78',bx2-bw*0.3,bh+1.7,bz); }
       if(i%3===1){ var aw=box(bw*0.5,0.05,0.7,['#e0364a','#1fa6c4','#ffb81c','#3fbf6a','#a05ad8'][i%5],bx2-bw*0.15,1.3,bz+bd/2+0.35); aw.rotation.x=0.35; }
     }
@@ -222,10 +222,13 @@
     box(220,0.5,220,'#b9a07e',8,-14.5,0,world,false);
     for(var q=0;q<18;q++){ var ang=q/18*6.283, rr=24+hash(q)*10, bh=4+hash(q+3)*6; if(Math.sin(ang)>0.55&&false) continue; box(3+hash(q+7)*3,bh+13.75,3+hash(q+9)*3,['#e8c9a0','#d9a77a','#f0d8b4','#cfa07a'][q%4],8+Math.cos(ang)*rr*1.3,(bh-14.75)/2,6+Math.sin(ang)*rr*0.9+ (Math.sin(ang)>0?6:0)); }
     // distant city blocks fill the whole horizon (west, east, north, south); every block reaches the street/ground level
+    var FD=new THREE.Group();
     (function(){ var pal2=['#ffd27a','#ff9f8a','#7fd6c2','#ffb36b','#9fd0ff','#f7e08a','#ff8fb0','#b5e08a'], wts=pal2.map(function(c){ var t=texWin().clone(); t.needsUpdate=true; t.repeat.set(2,5); var m=new THREE.MeshLambertMaterial({map:t,color:c}); windowMats.push(m); return m; }), n=0;
       for(var gx=-34;gx<=52;gx+=4.5) for(var gz=-30;gz<=50;gz+=4.5){ if(gx>-12&&gx<30&&gz>-15&&gz<32) continue; n++; var hh=9+hash(n*3.1)*17, w=3.1+hash(n*1.7)*1.2, d=3.1+hash(n*2.3)*1.2; var m2=new THREE.Mesh(GB(),wts[n%8]); var H2=hh+14.25; m2.scale.set(w,H2,d); put(m2,gx+hash(n*5.1)*0.8,(hh-14.25)/2,gz+hash(n*6.7)*0.8,world,false,false); box(w+0.1,0.15,d+0.1,['#d9402f','#1f7fa8','#f2a31b','#2f9e5a'][n%4],gx,hh-0.07,gz);
         var dd=Math.sqrt((gx-8)*(gx-8)+(gz-10)*(gz-10)); box(w+0.3,0.25,d+0.3,'#efe2c0',gx,hh+0.05,gz);   // parapet cap on every block
-        if(dd<42){ [-1,1].forEach(function(sx){ box(0.2,H2,0.2,'#f6ead0',gx+sx*w/2,(hh-14.25)/2,gz+d/2+0.02); }); for(var bn=0;bn<4;bn++) box(w+0.1,0.13,0.18,'#f1e2bc',gx,-11+bn*(hh+12)/4,gz+d/2+0.04); if(n%2===0) box(w*0.3,0.8,d*0.3,'#e3d2a8',gx+w*0.2,hh+0.5,gz); if(n%3===0) cyl(0.025,2.2,'#6b6f78',gx-w*0.3,hh+1.1,gz); if(n%4===1) cyl(0.45,0.9,'#3b4a5e',gx,hh+0.7,gz); } } })();
+        if(dd>=30&&dd<56){ var wsv=world; world=FD; [-1,1].forEach(function(sx){ box(0.2,H2,0.2,'#f6ead0',gx+sx*w/2,(hh-14.25)/2,gz+d/2+0.02); }); for(var bn2=0;bn2<2;bn2++) box(w+0.1,0.13,0.18,'#f1e2bc',gx,-3+bn2*(hh+3)/2,gz+d/2+0.04); if(n%2===0) box(w*0.3,0.8,d*0.3,'#e3d2a8',gx+w*0.2,hh+0.5,gz); if(n%3===0) box(0.05,2.2,0.05,'#6b6f78',gx-w*0.3,hh+1.1,gz); world=wsv; }   // m25 LOD tier 2: only drawn when zoomed out / city view
+        if(dd<30){ [-1,1].forEach(function(sx){ box(0.2,H2,0.2,'#f6ead0',gx+sx*w/2,(hh-14.25)/2,gz+d/2+0.02); }); for(var bn=0;bn<2;bn++) box(w+0.1,0.13,0.18,'#f1e2bc',gx,-3+bn*(hh+3)/2,gz+d/2+0.04); if(n%2===0) box(w*0.3,0.8,d*0.3,'#e3d2a8',gx+w*0.2,hh+0.5,gz); if(n%3===0) box(0.05,2.2,0.05,'#6b6f78',gx-w*0.3,hh+1.1,gz); if(n%4===1) box(0.8,0.9,0.8,'#3b4a5e',gx,hh+0.7,gz); } } })();
+    farLOD=mergeDeep(FD,null); scene.add(farLOD);
     // trees, palms, bushes (reference-style: chunky, saturated, flowers)
     mv('palm1','نخلة',15.8,2.2,0.5,4.3,function(){ palm(15.8,2.2,3.8,0.1); }); mv('palm2','نخلة',-0.1,8.4,0.5,3.8,function(){ palm(-0.1,8.4,3.2,-0.1); }); mv('palm3','نخلة',16.2,9.6,0.5,3.6,function(){ palm(16.2,9.6,3.0,0.1); }); palm(17.8,5.6,3.4,-0.08); mv('fan1','نخلة مروحية',0.4,3.2,0.6,2.2,function(){ fanpalm(0.4,3.2,1.5); }); mv('fan2','نخلة مروحية',14.2,1.3,0.6,2.4,function(){ fanpalm(14.2,1.3,1.7); });
     tree(-2.6,2.2,2.1,'#46d04e','#2a9a32','#ff9ab0'); tree(19.6,-0.6,2.5,'#34b83a','#5ede62',null); tree(-2.8,10.5,1.9,'#5ede62','#34b83a','#ffd45e'); tree(20.5,8.0,2.2,'#e8458a','#ff7aa8','#fff0a0'); mv('tree1','شجرة',4.6,0.4,0.8,3.2,function(){ tree(4.6,0.4,1.7,'#46d04e','#34b83a','#ff7a7a'); });
@@ -235,6 +238,20 @@
     stat('stairs','بيت السلم',15.0,8.0,1.5,3.4,function(){
     box(2.3,2.5,2.2,'#e5c79a',15.0,1.25,8.0); box(2.45,0.14,2.35,'#e9d7b6',15.0,2.55,8.0); box(0.7,1.5,0.06,'#4a8a9a',14.3,0.75,6.88); box(0.5,0.5,0.05,'#4a3a2a',15.7,1.6,6.88); box(0.62,0.06,0.2,'#c9753f',15.7,1.9,6.84);
     cyl(0.42,0.7,'#8793a3',15.5,2.95,8.4); box(0.9,0.05,0.9,'#6a7480',15.5,2.62,8.4);
+    // m25: finish every face of the stair house (was blank): plinth, corner pilasters, banding, framed door with canopy + steps, slit windows with sills, vents, AC, cable conduit, roof kit
+    var X0=13.85,X1=16.15,Z0=6.9,Z1=9.1,CX=15.0,CZ=8.0;
+    box(2.5,0.22,2.4,'#b9a07a',CX,0.11,CZ); box(2.4,0.1,2.3,'#cdb590',CX,0.27,CZ);
+    [[X0,Z0],[X1,Z0],[X0,Z1],[X1,Z1]].forEach(function(q){ box(0.2,2.5,0.2,'#f0dcb4',q[0],1.25,q[1]); });
+    box(2.4,0.12,2.3,'#f0dcb4',CX,1.6,CZ); box(2.4,0.1,2.3,'#cdb590',CX,2.35,CZ);
+    box(1.0,0.12,0.5,'#c9753f',14.3,1.65,6.66).rotation.x=0.3; box(0.9,0.1,0.35,'#cdb590',14.3,0.14,6.66); box(0.8,0.1,0.25,'#b9a07a',14.3,0.05,6.5);
+    box(0.78,1.6,0.05,'#f6ead0',14.3,0.82,6.9);
+    [[X1+0.03,7.4],[X1+0.03,8.6],[X0-0.03,7.6],[X0-0.03,8.5],[14.4,Z1+0.03],[15.7,Z1+0.03]].forEach(function(w,i){ var side=(i<4); var gw=side?0.05:0.5, gd=side?0.5:0.05; box(side?0.07:0.62,0.62,side?0.62:0.07,'#f6ead0',w[0],1.5,w[1]); box(gw,0.5,gd,'#33475c',w[0]+(side?(i<2?0.02:-0.02):0),1.5,w[1]+(side?0:(i<4?0:0.02))); box(side?0.1:0.7,0.07,side?0.7:0.1,'#cdb590',w[0]+(side?(i<2?0.05:-0.05):0),1.15,w[1]+(side?0:0.05)); for(var sb=-1;sb<=1;sb++) box(side?0.02:0.02,0.5,side?0.02:0.02,'#f6ead0',w[0]+(side?(i<2?0.04:-0.04):sb*0.14),1.5,w[1]+(side?sb*0.14:0.04)); });
+    box(0.5,0.4,0.3,'#d8dde3',X1+0.15,0.55,7.9); cyl(0.12,0.04,'#7a8088',X1+0.31,0.55,7.9).rotation.z=1.57;
+    cyl(0.04,2.2,'#3a3f48',X0-0.1,1.1,8.7); cyl(0.04,0.5,'#3a3f48',X0-0.1,2.4,8.7); box(0.14,0.14,0.14,'#3a3f48',X0-0.1,0.6,8.7);
+    box(0.4,0.22,0.03,'#2a7a6a',15.7,2.0,6.88); box(0.3,0.1,0.01,'#fff',15.7,2.0,6.86);
+    [0,1].forEach(function(k){ cyl(0.05,0.4+k*0.2,'#8a8f99',15.0+k*0.5-0.6,2.78+k*0.1,8.8); cyl(0.07,0.06,'#6a6f79',15.0+k*0.5-0.6,3.0+k*0.2,8.8); });
+    [[14.2,7.6],[15.8,7.6],[14.2,8.5],[15.8,8.5]].forEach(function(q){ box(0.05,0.35,0.05,'#6b6f78',q[0]-0.0,2.8,q[1]); });
+    box(0.9,0.2,0.9,'#c9611f',14.5,3.0,7.9); cyl(0.03,1.6,'#6b6f78',14.0,3.3,7.4); box(0.7,0.03,0.03,'#6b6f78',14.0,3.8,7.4); box(0.45,0.03,0.03,'#6b6f78',14.0,3.55,7.4);
     });
 
     // (all loose decoration was removed from the starting roof: it is bought in the shop and placed with the move mode)
@@ -581,7 +598,7 @@
     CS.gx=Math.max(-0.5,Math.min(16.5,CS.gx)); CS.gz=Math.max(1.5,Math.min(12,CS.gz));
     cam.z=Math.max(0.9,Math.min(3,cam.z)); CS.gpitch=Math.max(0.3,Math.min(1.2,CS.gpitch));
     CS.tx+=(CS.gx-CS.tx)*k; CS.tz+=(CS.gz-CS.tz)*k; CS.yaw+=(CS.gyaw-CS.yaw)*k; CS.pitch+=(CS.gpitch-CS.pitch)*k;
-    CVW+=((window.BLS_CITYVIEW?1:0)-CVW)*Math.min(1,dt*3); var tyE=CS.ty-CVW*10; var dist=baseDist()/cam.z*(1+1.1*CVW); CS.dist=dist;
+    CVW+=((window.BLS_CITYVIEW?1:0)-CVW)*Math.min(1,dt*3); if(farLOD) farLOD.visible=(CVW>0.04||cam.z<0.96); var tyE=CS.ty-CVW*10; var dist=baseDist()/cam.z*(1+1.1*CVW); CS.dist=dist;
     var cp=Math.cos(CS.pitch);
     camera.position.set(CS.tx+Math.sin(CS.yaw)*cp*dist, tyE+Math.sin(CS.pitch)*dist, CS.tz+Math.cos(CS.yaw)*cp*dist);
     if(camera.position.y<1.4) camera.position.y=1.4; if(camera.position.z>27) camera.position.z=27;

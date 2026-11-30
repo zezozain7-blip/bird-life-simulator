@@ -22,8 +22,8 @@
           var gl=bx(p,0.78,1.18,0.06,'#36506a',x,yc,0.07); gl.userData.glow=((c*7+f*13+seed*5)%10<4)?2:1;
           if(arch){ bx(p,1.12,0.12,0.2,FC,x,yc+0.69,0.1); var ar=cy(p,0.4,0.4,0.08,'#36506a',x,yc+0.62,0.07,14); ar.rotation.x=1.5708; ar.userData.glow=gl.userData.glow; var ar2=cy(p,0.56,0.56,0.14,FC,x,yc+0.62,0.04,14); ar2.rotation.x=1.5708; bx(p,0.14,0.18,0.26,'#d9c59a',x,yc+1.0,0.12); }
           else { bx(p,1.3,0.14,0.3,'#e9d7b6',x,yc+0.76,0.14); bx(p,1.14,0.1,0.22,FC,x,yc+0.68,0.1); }  // lintel
-          bx(p,0.05,1.18,0.1,FC,x,yc,0.1); bx(p,0.78,0.05,0.1,FC,x,yc+0.08,0.1); // mullion + transom
-          bx(p,1.3,0.1,0.34,'#e9d7b6',x,yc-0.8,0.16); bx(p,1.1,0.12,0.16,'#cdb98f',x,yc-0.9,0.1); // sill + apron
+          bx(p,0.05,1.18,0.1,FC,x,yc,0.1); // mullion
+          bx(p,1.3,0.1,0.34,'#e9d7b6',x,yc-0.8,0.16); // sill
           if((c+f+seed)%3!==1){ bx(p,0.3,1.3,0.06,SH[k],x-0.7,yc,0.1); bx(p,0.3,1.3,0.06,SH[k],x+0.7,yc,0.1); } // shutters
           if(f%2===1&&(c+seed)%2===0){ // balcony with railing, plant
             bx(p,1.7,0.14,0.75,'#f1e2c0',x,yc-0.75,0.42); bx(p,1.7,0.05,0.04,SH[(k+2)%6],x,yc-0.2,0.78);
@@ -43,7 +43,7 @@
     for(var qf=0;qf<NF;qf++){ bx(p,0.55,0.34,0.26,'#e9d3a3',-W/2+0.05,YTOP-0.8-qf*FH,0.14); bx(p,0.55,0.34,0.26,'#e9d3a3',W/2-0.05,YTOP-0.8-qf*FH-FH*0.5,0.14); }
     for(var bf=1;bf<NF;bf++) bx(p,W+0.1,0.18,0.3,'#f6e7bf',0,YTOP-bf*FH+0.05,0.15);   // floor bands
     bx(p,W+0.6,0.14,0.62,'#e6d0a0',0,YTOP-0.06,0.28);   // cornice shelf
-    for(var dn=0;dn<cols*2;dn++) bx(p,0.18,0.16,0.18,'#d9c08a',-W/2+0.3+dn*(W-0.6)/(cols*2-1),YTOP-0.2,0.5); // dentils
+    if(seed===0) for(var dn=0;dn<cols*2;dn++) bx(p,0.18,0.16,0.18,'#d9c08a',-W/2+0.3+dn*(W-0.6)/(cols*2-1),YTOP-0.2,0.5); // dentils
     bx(p,W+0.3,0.3,0.4,'#fff0c8',0,YTOP-0.2,0.15); // cornice under the parapet
   }
   function car(p,x,z,c,rot){ var g=new THREE.Group();
