@@ -16,7 +16,7 @@
         bx(p,W,0.12,0.22,'#fff3d6',0,yc+1.35,0.1);
         for(var c=0;c<cols;c++){ var x=-W/2+cw*(c+0.5), k=(c+f+seed)%6;
           bx(p,1.05,1.45,0.12,'#fffaf0',x,yc,0.04);                       // frame
-          bx(p,0.85,1.25,0.14,'#36506a',x,yc,0.06);                       // glass
+          bx(p,0.85,1.25,0.14,'#36506a',x,yc,0.06).userData.glow=((c*7+f*13+seed*5)%10<4)?2:1;                       // glass
           bx(p,0.04,1.25,0.16,'#fffaf0',x,yc,0.08); bx(p,0.85,0.04,0.16,'#fffaf0',x,yc+0.1,0.08);
           bx(p,1.2,0.1,0.28,'#e9d7b6',x,yc-0.78,0.14);                   // sill
           if((c+f+seed)%3!==1){ bx(p,0.3,1.3,0.06,SH[k],x-0.7,yc,0.1); bx(p,0.3,1.3,0.06,SH[k],x+0.7,yc,0.1); } // shutters
@@ -40,13 +40,17 @@
   function tree(p,x,z,i){ cy(p,0.1,0.14,1.1,'#7a4a28',x,YST+0.6,z); sp(p,0.75,['#34b83a','#46d04e','#2a9a32'][i%3],x,YST+1.7,z,1.1); sp(p,0.5,'#5ede62',x+0.3,YST+2.1,z+0.1); }
   function person(p,x,z,c){ cy(p,0.1,0.13,0.55,c,x,YST+0.45,z); sp(p,0.1,'#e8b894',x,YST+0.85,z); cy(p,0.06,0.06,0.3,'#3a4252',x,YST+0.1,z); }
   var VCM=new THREE.MeshLambertMaterial({vertexColors:true});
-  function mergeOwn(g){ g.updateMatrixWorld(true); var pos=[],nor=[],col=[],idx=[],off=0,v=new THREE.Vector3(),nm=new THREE.Matrix3(),list=[];
-    g.traverse(function(o){ if(o.isMesh) list.push(o); });
+  function mergeOwn(g,glow){ g.updateMatrixWorld(true); var pos=[],nor=[],col=[],idx=[],off=0,v=new THREE.Vector3(),nm=new THREE.Matrix3(),list=[];
+    g.traverse(function(o){ if(o.isMesh&&(!!o.userData.glow)===!!glow) list.push(o); });
     list.forEach(function(o){ var G=o.geometry,P=G.attributes.position,N=G.attributes.normal,c=o.material.color; nm.getNormalMatrix(o.matrixWorld);
       for(var i=0;i<P.count;i++){ v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld); pos.push(v.x,v.y,v.z); v.fromBufferAttribute(N,i).applyMatrix3(nm).normalize(); nor.push(v.x,v.y,v.z); col.push(c.r,c.g,c.b); }
       for(var j=0;j<G.index.count;j++) idx.push(G.index.getX(j)+off); off+=P.count; });
-    var BG=new THREE.BufferGeometry(); BG.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); BG.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); BG.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); BG.setIndex(idx);
-    return new THREE.Mesh(BG,VCM); }
+    var lit=[]; if(glow) list.forEach(function(o){ for(var i=0;i<o.geometry.attributes.position.count;i++) lit.push(o.userData.glow===2?1:0); }); var BG=new THREE.BufferGeometry(); BG.userData.lit=lit; BG.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); BG.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); BG.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); BG.setIndex(idx);
+    return new THREE.Mesh(BG,glow?new THREE.MeshBasicMaterial({vertexColors:true}):VCM); }
+  var glowMesh=null, nightState=false;
+  function setNight(n){ nightState=!!n; if(!glowMesh) return; var A=glowMesh.geometry.attributes.color, lit=glowMesh.geometry.userData.lit, a=A.array;
+    for(var i=0;i<lit.length;i++){ var r,g2,b; if(!nightState){ r=0.21;g2=0.31;b=0.42; } else if(lit[i]){ r=1;g2=0.78;b=0.36; } else { r=0.07;g2=0.1;b=0.19; } a[i*3]=r;a[i*3+1]=g2;a[i*3+2]=b; }
+    A.needsUpdate=true; }
   function build(world,merge){
     var g=new THREE.Group();
     // building body under the roof (slab covers x -1..17, z 0.4..13)
@@ -75,9 +79,10 @@
     // opposite side of the street: colourful shop blocks
     var bc=['#ff9f8a','#7fd6c2','#ffd27a','#9fd0ff','#c9a6ff','#ffb36b','#b5e08a','#ff8fb0'];
     for(var b=0;b<9;b++){ var w=3.2+((b*7)%3)*0.5, h=5+((b*5)%4)*3.2, x=-10+b*4.0; bx(g,w,h+14.2-0.0,5,bc[b%8],x,YST+(h)/2+0.0,26); bx(g,w+0.2,0.3,5.2,'#fff0c8',x,YST+h,26);
-      for(var fl=0;fl<h/2.5-1;fl++) for(var cl=0;cl<2;cl++) bx(g,0.8,1.1,0.1,'#36506a',x-w/4+cl*w/2,YST+3.3+fl*2.5,23.45);
+      for(var fl=0;fl<h/2.5-1;fl++) for(var cl=0;cl<2;cl++) bx(g,0.8,1.1,0.1,'#36506a',x-w/4+cl*w/2,YST+3.3+fl*2.5,23.45).userData.glow=((b*3+fl*5+cl*7)%10<4)?2:1;
       bx(g,w*0.8,0.1,0.8,AW[b%6],x,YST+2.4,23.2).rotation.x=0.4; bx(g,w*0.7,1.5,0.1,'#ffe9b0',x,YST+1.0,23.45); }
+    var gm=mergeOwn(g,true); gm.name='cityGlow'; gm.frustumCulled=false; world.add(gm); glowMesh=gm; setNight(nightState);
     var m=mergeOwn(g); m.name='city'; m.frustumCulled=false; world.add(m); return m;
   }
-  window.BLS_CITY={build:build};
+  window.BLS_CITY={build:build,setNight:setNight};
 })();
