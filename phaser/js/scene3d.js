@@ -40,6 +40,7 @@
   function texRoof(){ return ctex(64,64,function(c,w,h){ c.fillStyle='#cf6a3c'; c.fillRect(0,0,w,h); c.strokeStyle='rgba(110,45,20,0.6)'; c.lineWidth=2; for(var x=0;x<w;x+=16){ c.beginPath(); c.moveTo(x,0); c.lineTo(x,h); c.stroke(); } c.fillStyle='rgba(255,220,170,0.12)'; for(var x2=0;x2<w;x2+=32) c.fillRect(x2,0,8,h); }); }
   function texWood(){ return ctex(64,64,function(c,w,h){ c.fillStyle='#c98a4a'; c.fillRect(0,0,w,h); c.strokeStyle='rgba(110,65,30,0.35)'; c.lineWidth=1.5; for(var y=6;y<h;y+=9){ c.beginPath(); c.moveTo(0,y); c.bezierCurveTo(20,y-3,40,y+3,w,y); c.stroke(); } }); }
   function texWin(){ return ctex(64,96,function(c,w,h){ c.fillStyle='#ffffff'; c.fillRect(0,0,w,h); for(var i=0;i<2;i++) for(var j=0;j<3;j++){ var x=8+i*30,y=8+j*30; c.fillStyle='rgba(60,70,95,0.85)'; c.fillRect(x,y,18,20); c.fillStyle='rgba(255,255,255,0.35)'; c.fillRect(x+2,y+2,6,8); c.fillStyle='rgba(120,80,40,0.7)'; c.fillRect(x-2,y+20,22,3); } }); }
+  var _wmask=null; function winMask(rx,ry){ if(!_wmask) _wmask=ctex(64,96,function(c,w,h){ c.fillStyle='#000'; c.fillRect(0,0,w,h); c.fillStyle='#fff'; for(var i=0;i<2;i++) for(var j=0;j<3;j++) c.fillRect(8+i*30,8+j*30,18,20); }); var t=_wmask.clone(); t.needsUpdate=true; t.repeat.set(rx,ry); return t; }
   function texNum(n){ return ctex(32,32,function(c,w,h){ c.fillStyle='#f3e2bd'; c.fillRect(0,0,w,h); c.strokeStyle='#6a4426'; c.lineWidth=3; c.strokeRect(1,1,w-2,h-2); c.fillStyle='#4a2e1c'; c.font='bold 22px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(String(n),16,17); }); }
 
   // ---------- static world
@@ -129,7 +130,7 @@
     var trimC=['#d9402f','#1f7fa8','#f2a31b','#2f9e5a','#8a4fc9','#e8588a'];
     for(var i=0;i<26;i++){
       var bw=2.2+rnd()*2.4, bd=2.4+rnd()*2.2, bh=3+rnd()*7.5, bx2=-9+i*1.35+rnd()*0.5, bz=-2.4-(i%3)*3.2-rnd()*1.5;
-      var wtx=wt.clone(); wtx.needsUpdate=true; wtx.repeat.set(Math.max(1,Math.round((bw+bd)/2/1.8)),Math.max(2,Math.round((bh+13.7)/2.7))); var wm=new THREE.MeshLambertMaterial({map:wtx,color:pal[i%pal.length]}); windowMats.push(wm);
+      var wtx=wt.clone(); wtx.needsUpdate=true; wtx.repeat.set(Math.max(1,Math.round((bw+bd)/2/1.8)),Math.max(2,Math.round((bh+13.7)/2.7))); var wm=new THREE.MeshLambertMaterial({map:wtx,color:pal[i%pal.length]}); wm.emissiveMap=winMask(wtx.repeat.x,wtx.repeat.y); windowMats.push(wm);
       var bb=new THREE.Mesh(GB(),wm); var HH=bh+13.7; bb.scale.set(bw,HH,bd); put(bb,bx2,(bh-0.5-14.2)/2,bz,world,true,true);
       box(bw+0.12,0.14,bd+0.12,trimC[i%6],bx2,bh-0.43,bz);
       box(bw+0.04,0.12,bd+0.04,trimC[(i+2)%6],bx2,1.3,bz);
@@ -225,7 +226,7 @@
     for(var q=0;q<18;q++){ var ang=q/18*6.283, rr=24+hash(q)*10, bh=4+hash(q+3)*6; if(Math.sin(ang)>0.55&&false) continue; box(3+hash(q+7)*3,bh+13.75,3+hash(q+9)*3,['#e8c9a0','#d9a77a','#f0d8b4','#cfa07a'][q%4],8+Math.cos(ang)*rr*1.3,(bh-14.75)/2,6+Math.sin(ang)*rr*0.9+ (Math.sin(ang)>0?6:0)); }
     // distant city blocks fill the whole horizon (west, east, north, south); every block reaches the street/ground level
     var FD=new THREE.Group(), FG=new THREE.Group();
-    (function(){ var pal2=['#ffd27a','#ff9f8a','#7fd6c2','#ffb36b','#9fd0ff','#f7e08a','#ff8fb0','#b5e08a'], wts=pal2.map(function(c){ var t=texWin().clone(); t.needsUpdate=true; t.repeat.set(2,5); var m=new THREE.MeshLambertMaterial({map:t,color:c}); windowMats.push(m); return m; }), n=0;
+    (function(){ var pal2=['#ffd27a','#ff9f8a','#7fd6c2','#ffb36b','#9fd0ff','#f7e08a','#ff8fb0','#b5e08a'], wts=pal2.map(function(c){ var t=texWin().clone(); t.needsUpdate=true; t.repeat.set(2,5); var m=new THREE.MeshLambertMaterial({map:t,color:c}); m.emissiveMap=winMask(2,5); windowMats.push(m); return m; }), n=0;
       for(var gx=-34;gx<=52;gx+=4.5) for(var gz=-30;gz<=50;gz+=4.5){ if(gx>-12&&gx<30&&gz>-15&&gz<32) continue; n++; var hh=9+hash(n*3.1)*17, w=3.1+hash(n*1.7)*1.2, d=3.1+hash(n*2.3)*1.2; var m2=new THREE.Mesh(GB(),wts[n%8]); var H2=hh+14.25; m2.scale.set(w,H2,d); put(m2,gx+hash(n*5.1)*0.8,(hh-14.25)/2,gz+hash(n*6.7)*0.8,world,false,false); box(w+0.1,0.15,d+0.1,['#d9402f','#1f7fa8','#f2a31b','#2f9e5a'][n%4],gx,hh-0.07,gz);
         var dd=Math.sqrt((gx-8)*(gx-8)+(gz-10)*(gz-10)); box(w+0.3,0.25,d+0.3,'#efe2c0',gx,hh+0.05,gz);   // parapet cap on every block
         if(dd>=30&&dd<95){ var wsv=world; world=FD; [-1,1].forEach(function(sx){ box(0.2,H2,0.2,'#f6ead0',gx+sx*w/2,(hh-14.25)/2,gz+d/2+0.02); }); for(var bn2=0;bn2<2;bn2++) box(w+0.1,0.13,0.18,'#f1e2bc',gx,-3+bn2*(hh+3)/2,gz+d/2+0.04); if(n%2===0) box(w*0.3,0.8,d*0.3,'#e3d2a8',gx+w*0.2,hh+0.5,gz); if(n%3===0) box(0.05,2.2,0.05,'#6b6f78',gx-w*0.3,hh+1.1,gz);
