@@ -32,7 +32,7 @@
       c.fillStyle='#2e1d12'; rr(x-8,y-8,w+16,h+16,6); c.fill(); c.fillStyle='#4a3020'; rr(x,y,w,h,5); c.fill();
       var nf=Math.floor(b[3]/0.34); for(var f=0;f<nf;f++){ var fy=y+10+f*(h-16)/nf; c.fillStyle='rgba(25,14,8,.55)'; c.fillRect(x+4,fy+9,w-8,5); c.fillStyle='rgba(150,105,70,.35)'; c.fillRect(x+4,fy,w-8,3); }
       for(var s=0;s<300;s++){ c.fillStyle=s%2?'rgba(255,220,170,.16)':'rgba(15,8,4,.3)'; c.fillRect(x+hash(s*1.1+b[0])*w,y+hash(s*2.3+b[1])*h,2,2); } });
-    var t=new THREE.CanvasTexture(cv); t.anisotropy=4; t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping; return t;
+    var t=new THREE.CanvasTexture(cv); t.anisotropy=4; t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping; t.encoding=THREE.sRGBEncoding; return t;
   }
 
   // ---------- crops in the beds (stage 3): leaf-card plants in growth stages
@@ -120,7 +120,7 @@
     for(var rz=GCZ-GS/2+(ch+gap)*2-gap; rz<GCZ+GS/2; rz+=(ch+gap)*5) c.fillRect(0,V(rz),N,gap*k+2);
     c.strokeStyle='#4d9db4'; c.lineWidth=2.2*k; c.lineCap='round'; c.beginPath(); c.moveTo(0,V(GCZ-40)); for(var q=1;q<=20;q++) c.lineTo(q*N/20,V(GCZ-40)+Math.sin(q*0.9)*3*k+q*2.5); c.stroke();
     c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=0.5*k; c.stroke();
-    var t2=new THREE.CanvasTexture(cv); t2.anisotropy=4; t2.wrapS=t2.wrapT=THREE.ClampToEdgeWrapping; return t2;
+    var t2=new THREE.CanvasTexture(cv); t2.anisotropy=4; t2.wrapS=t2.wrapT=THREE.ClampToEdgeWrapping; t2.encoding=THREE.sRGBEncoding; return t2;
   }
   // m46: the fence, the yard floor, the hedge and the path stay at true scale in the real yard area;
   // they are NOT part of the far-scenery group that gets scaled up.

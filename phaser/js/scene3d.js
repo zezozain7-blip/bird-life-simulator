@@ -39,7 +39,7 @@
   var FTHLG=null; function FTHL(){ if(FTHLG) return FTHLG; var g=new THREE.BoxGeometry(1,1,1,3,1,1), P=g.attributes.position; for(var i=0;i<P.count;i++){ var t=P.getX(i)+0.5, w=Math.sqrt(Math.max(0,1-Math.pow(t,2.4)))*(0.5+0.5*Math.min(1,t*6)); P.setXYZ(i,t,P.getY(i),P.getZ(i)*w); } g.computeVertexNormals(); return (FTHLG=g); }
   function fthL(len,wid,col,x,y,z,par,yaw,rz,cast){ var m=new THREE.Mesh(FTHL(),typeof col==='object'?col:mat(col)); m.scale.set(len,0.012,wid); m.rotation.set(0,yaw||0,rz||0); return put(m,x,y,z,par,cast); }
   function fth(len,wid,col,x,y,z,par,yaw,rz,cast){ var m=new THREE.Mesh(FTH(),typeof col==='object'?col:mat(col)); m.scale.set(len,0.012,wid); m.rotation.set(0,yaw||0,rz||0); return put(m,x,y,z,par,cast); }
-  function ctex(w,h,draw,rx,ry){ var c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; if(rx) t.repeat.set(rx,ry); t.anisotropy=2; return t; }
+  function ctex(w,h,draw,rx,ry){ var c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; if(rx) t.repeat.set(rx,ry); t.anisotropy=2; t.encoding=THREE.sRGBEncoding; return t; }
   function hash(n){ var x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
 
   // ---------- textures (generated once)
@@ -75,12 +75,12 @@
     function wall(x,z,w,d,h){ var b=new THREE.Mesh(GB(),bm); b.scale.set(w,h,d); put(b,x,h/2,z,world); box(w+0.08,0.1,d+0.08,'#e6cfa8',x,h+0.05,z); }
     if(!window.BLS_FARM){     wall(8,0.55,18,0.35,1.2); wall(-0.85,6.7,0.35,12.6,1.0); wall(16.85,6.7,0.35,12.6,1.0); wall(8,12.85,18,0.3,0.42); }
     // loft
-    var wd=new THREE.MeshLambertMaterial({map:woodT,color:'#ffffff'}), dk=mat('#4a2e1c'), wdD=mat('#8a5a30');
+    var wd=BLS_TEX3D.mat('wood','#c98a4a'), dk=mat('#4a2e1c'), wdD=mat('#8a5a30');
     var _lw=world; world=loftG=new THREE.Group();   // m51: the loft builds into its own group so it can move as one piece
     var _sh0=world.children.length;
     box(4.65,2.3,1.15,wd,3.325,1.15,1.475);                                  // back body
     box(4.65,0.12,0.6,wdD,3.325,0.06,2.3);                                    // plinth
-    var rf=new THREE.MeshLambertMaterial({map:roofT,color:'#ffffff'}); rf.map.repeat.set(5,1);
+    var rf=BLS_TEX3D.mat('roof','#cf6a3c');
     box(5.6,0.3,2.9,rf,3.3,2.45,1.75);                                        // roof slab (birds perch at y=2.72)
     box(5.7,0.1,0.18,wdD,3.3,2.64,3.2); box(5.7,0.1,0.14,wdD,3.3,2.57,0.4);
     shellM=world.children.slice(_sh0);
@@ -93,7 +93,7 @@
       var st=cyl(0.38,0.05,'#e6bd48',cx,fy+0.03,2.3,world,false); nestStraw.push(st);
       for(var k=0;k<7;k++){ var a=k*0.9, rr=0.3; var s=box(0.2,0.015,0.015,'#c99b2e',cx+Math.cos(a)*rr*0.8,fy+0.065,2.3+Math.sin(a)*rr*0.8,world,false); s.rotation.y=a*1.7; }
       for(var k2=0;k2<8;k2++){ var a2=k2*0.785; box(0.15,0.055,0.045,k2%2?'#d9ab3e':'#b8892a',cx+Math.cos(a2)*0.37,fy+0.045,2.3+Math.sin(a2)*0.37,world,false).rotation.y=-a2; }
-      var door=box(0.92,0.8,0.05,new THREE.MeshLambertMaterial({map:woodT,color:'#9a9a9a'}),cx,fy+0.4,2.58); door.userData.nest=n; nestDoor.push(door);
+      var door=box(0.92,0.8,0.05,BLS_TEX3D.mat('darkwood','#7a6248'),cx,fy+0.4,2.58); door.userData.nest=n; nestDoor.push(door);
       var lk=sph(0.05,0.05,0.04,'#e8c46a',cx,fy+0.4,2.62,world,false); door.userData.lock=lk;
       var pl=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.2),new THREE.MeshBasicMaterial({map:texNum(n+1)})); pl.position.set(cx,fy-0.1+0.03,2.63); pl.rotation.x=0; world.add(pl);
       var hit=new THREE.Mesh(GB(),new THREE.MeshBasicMaterial({visible:false})); hit.scale.set(1.0,0.85,0.7); hit.position.set(cx,fy+0.42,2.4); hit.userData.nest=n; world.add(hit); nestG.push(hit);
@@ -791,15 +791,16 @@
     renderer=new THREE.WebGLRenderer({antialias:_q0==='high'||!mobile,powerPreference:'high-performance',alpha:false});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,_q0==='high'?2:(mobile?1.5:2))); window.BLS_RENDERER=renderer;
     renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.15;
     renderer.domElement.id='game3d'; renderer.domElement.style.cssText='position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0';
     var old=document.getElementById('game'); if(old) old.style.display='none';
     document.body.insertBefore(renderer.domElement,document.body.firstChild);
     scene=new THREE.Scene(); scene.background=new THREE.Color('#86cdf2'); scene.fog=new THREE.Fog('#86cdf2',26,80); window.BLS_SCENE=scene;
     camera=new THREE.PerspectiveCamera(FOV,W/H,0.5,window.BLS_FARM?420:140);
-    hemi=new THREE.HemisphereLight('#d3ecff','#cfa878',0.95); scene.add(hemi);
-    sun=new THREE.DirectionalLight('#fff1d6',1.05); sun.castShadow=true; sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048); var sc=sun.shadow.camera; sc.left=-11; sc.right=11; sc.top=10; sc.bottom=-10; sc.near=1; sc.far=70; sun.shadow.bias=-0.0006; sun.shadow.radius=2.5; sun.shadow.normalBias=0.03; scene.add(sun); scene.add(sun.target);
+    hemi=new THREE.HemisphereLight('#d3ecff','#cfa878',0.85); scene.add(hemi);
+    sun=new THREE.DirectionalLight('#ffe2b0',1.15); sun.castShadow=true; sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048); var sc=sun.shadow.camera; sc.left=-11; sc.right=11; sc.top=10; sc.bottom=-10; sc.near=1; sc.far=70; sun.shadow.bias=-0.0006; sun.shadow.radius=2.5; sun.shadow.normalBias=0.03; scene.add(sun); scene.add(sun.target);
     moon=new THREE.DirectionalLight('#7f9bd6',0.0); moon.position.set(-6,14,6); scene.add(moon);
-    buildWorld(); buildProps();
+    buildWorld(); buildProps(); if(window.BLS_TEX3D){ BLS_TEX3D.apply(world); BLS_TEX3D.apply(dyn); }
     window.addEventListener('resize',resize); resize(); attach(renderer.domElement);
     cam.z=1; CS.gyaw=0; CS.gpitch=0.84; CS.gx=4.8; CS.gz=5.6; CS.tx=4.8; CS.tz=5.6;
   }

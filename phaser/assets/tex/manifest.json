@@ -1,0 +1,42 @@
+{
+ "wood planks": {
+  "file": "assets/tex/wood_planks.png",
+  "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
+ },
+ "dark wood": {
+  "file": "assets/tex/dark_wood.png",
+  "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
+ },
+ "roof tiles": {
+  "file": "assets/tex/roof_tiles.png",
+  "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
+ },
+ "plaster wall": {
+  "file": "assets/tex/plaster_wall.png",
+  "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
+ },
+ "stone": {
+  "file": "assets/tex/stone.png",
+  "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
+ },
+ "dirt": {
+  "file": "assets/tex/dirt.png",
+  "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
+ },
+ "grass": {
+  "file": "assets/tex/grass.png",
+  "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
+ },
+ "burlap": {
+  "file": "assets/tex/burlap.png",
+  "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
+ },
+ "corrugated": {
+  "file": "assets/tex/corrugated.png",
+  "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
+ },
+ "straw": {
+  "file": "assets/tex/straw.png",
+  "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
+ }
+}
