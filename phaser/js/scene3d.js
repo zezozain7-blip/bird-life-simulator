@@ -704,9 +704,9 @@
   function badgePts(){ var out=[], G=Sim.G; G.birds.forEach(function(b){ var o=birdObjs[b.id]; if(o) out.push({t:'p',id:b.id,p:V2.set(b.y,b.z+0.62*o.root.scale.x/0.8+0.25,b.x).clone()}); });
     avList.forEach(function(o,n){ if(o.g&&o.k){ out.push({t:'a',k:o.k,n:n,p:new THREE.Vector3(o.g.position.x,o.g.position.y+0.42*(o.sz||1)+0.1,o.g.position.z)}); } }); return out; }
   function projPt(v){ V2.copy(v).project(camera); return [(V2.x+1)/2*W,(1-V2.y)/2*H,V2.z]; }
-  var QL={low:{dpr:0.8,shadow:0,map:1024,fog:50,pcap:30,fps:30},medium:{dpr:1,shadow:1,map:1024,fog:65,pcap:70,fps:45},high:{dpr:99,shadow:1,map:2048,fog:80,pcap:120,fps:0}};
+  var QL={low:{dpr:0.8,shadow:0,map:1024,fog:50,pcap:30,fps:30},medium:{dpr:1,shadow:1,map:1024,fog:65,pcap:70,fps:45},high:{dpr:2,shadow:1,map:2048,fog:80,pcap:120,fps:0}};
   function setQuality(q){ var c=QL[q]||QL.medium; if(window.BLS_GRADE) BLS_GRADE.set(q!=='low'); var mobile=/Android|iPhone|iPad/i.test(navigator.userAgent); if(!renderer) return null;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,c.dpr===99?(mobile?1.5:2):c.dpr)); renderer.setSize(W,H);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,c.dpr)); renderer.setSize(W,H);
     if(sun){ sun.castShadow=!!c.shadow; if(c.shadow&&sun.shadow.mapSize.x!==c.map){ sun.shadow.mapSize.set(c.map,c.map); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map=null; } } }
     scene.traverse(function(o){ if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.needsUpdate=true; }); } });
     window.BLS_FOGFAR=c.fog; window.BLS_PCAP=c.pcap; window.BLS_FPSCAP=c.fps; return c; }
@@ -739,8 +739,10 @@
   function resize(){ W=window.innerWidth; H=window.innerHeight; if(!renderer) return; renderer.setSize(W,H); camera.aspect=W/H; camera.updateProjectionMatrix(); }
   function init(){
     var mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
-    renderer=new THREE.WebGLRenderer({antialias:!mobile,powerPreference:'high-performance',alpha:false});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.5:2)); window.BLS_RENDERER=renderer;
+    // m48: antialias + pixel ratio follow the stored quality (high = antialias on, dpr up to 2)
+    var _q0='medium'; try{ var _c0=JSON.parse(localStorage.getItem('bls3d_cfg')||'null'); if(_c0&&_c0.q) _q0=_c0.q; }catch(e){}
+    renderer=new THREE.WebGLRenderer({antialias:_q0==='high'||!mobile,powerPreference:'high-performance',alpha:false});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,_q0==='high'?2:(mobile?1.5:2))); window.BLS_RENDERER=renderer;
     renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     renderer.domElement.id='game3d'; renderer.domElement.style.cssText='position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0';
     var old=document.getElementById('game'); if(old) old.style.display='none';
