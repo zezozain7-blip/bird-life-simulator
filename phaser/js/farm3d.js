@@ -4,7 +4,7 @@
   window.BLS_FARM = !/[?&]city=1(&|$)/.test(location.search);
   var X0=-1, W=18, Z0=0.4, D=12.6;
   // soil beds (scene x, z, w, d). Outside the bird walking area so nothing clips.
-  var BEDS=[[0.0,4.3,2.8,3.3],[0.0,8.1,2.8,3.4],[12.35,5.7,3.7,2.1],[12.35,8.05,3.7,2.0]];
+  var BEDS=[];
   var YARD=[3.0,2.6,8.9,9.3]; // x,z,w,d packed-earth yard under the walking area
   function hash(n){ var x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
   function px(x){ return (x-X0)/W; } function pz(z){ return (z-Z0)/D; }
@@ -41,7 +41,7 @@
     var LG=cropGeo();
     function leaf(par,c,x,y,z,len,yaw,tilt){ var m=new THREE.Mesh(LG,lmat(c)); m.scale.set(len,len,len*0.55); m.position.set(x,y,z); m.rotation.order='YZX'; m.rotation.y=yaw; m.rotation.z=tilt; m.castShadow=false; par.add(m); return m; }
     var KINDS=['leafy','tomato','wheat','carrot'];
-    var BEDS2=[[0.0,4.3,2.8,3.3],[0.0,8.1,2.8,3.4],[12.35,5.7,3.7,2.1],[12.35,8.05,3.7,2.0]];
+    var BEDS2=[];
     var STAGE=[3,2,3,2];
     BEDS2.forEach(function(b,bi){ var kind=KINDS[bi], st=STAGE[bi], g=new THREE.Group(); H.world.add(g);
       var x0=b[0]+0.22, x1=b[0]+b[2]-0.22, z0=b[1]+0.2, z1=b[1]+b[3]-0.2;
@@ -85,7 +85,7 @@
       cone(0.05*s,0.34*s,col,x,0.17*s,z); cone(0.045*s,0.28*s,gcol[(i+1)%4],x+0.07,0.14*s,z+0.03); }
     for(var q=0;q<0;q++){ var fx=-0.6+hash(q*8.1)*17, fz2=1.0+hash(q*2.9)*11.6; if(inYard(fx,fz2)||inBed(fx,fz2)) continue; var fc=fcol[q%4]; box(0.015,0.16,0.015,'#4f8a1f',fx,0.08,fz2); sph(0.045,0.03,0.045,fc,fx,0.17,fz2); }
     for(var r=0;r<0;r++){ var sx=YARD[0]+0.2+hash(r*4.4)*(YARD[2]-0.4), sz=YARD[1]+0.2+hash(r*6.6)*(YARD[3]-0.4); sph(0.07+hash(r)*0.07,0.03,0.06+hash(r*2)*0.05,['#b9ad98','#a89b84','#cbc2b1'][r%3],sx,0.015,sz,null,false); }
-    if(window.BLS_FARM_API&&window.BLS_FARM_API.crops) window.BLS_FARM_API.crops({box:box,cone:cone,sph:sph,cyl:cyl,world:H.world});
+    if(false&&window.BLS_FARM_API&&window.BLS_FARM_API.crops) window.BLS_FARM_API.crops({box:box,cone:cone,sph:sph,cyl:cyl,world:H.world});
     // stepping stones from the yard to the front wall
     for(var st=0;st<0;st++) cyl(0.3+hash(st)*0.05,0.05,'#cbc2b1',7.5+Math.sin(st)*0.2,0.025,11.9+st*0.0,null,false);
   }
@@ -132,14 +132,16 @@
     function post(x,z){ box(0.14,FH,0.14,'#a87a44',x,FH/2,z); box(0.18,0.06,0.18,'#8a5f30',x,FH+0.02,z); }
     function rail(x1,z1,x2,z2,y){ var dx=x2-x1,dz=z2-z1,len=Math.sqrt(dx*dx+dz*dz); var m=box(len,0.09,0.06,'#b98a52',(x1+x2)/2,y,(z1+z2)/2); m.rotation.y=-Math.atan2(dz,dx); return m; }
     function run(x1,z1,x2,z2){ var dx=x2-x1,dz=z2-z1,len=Math.sqrt(dx*dx+dz*dz),n=Math.max(1,Math.round(len/1.7)); for(var i=0;i<=n;i++){ post(x1+dx*i/n,z1+dz*i/n); } rail(x1,z1,x2,z2,FH*0.62); rail(x1,z1,x2,z2,FH*0.28); }
-    run(-0.85,0.55,6.3,0.55); run(9.7,0.55,16.85,0.55);
-    run(-0.85,0.55,-0.85,12.85); run(16.85,0.55,16.85,12.85);
-    run(-0.85,12.85,6.2,12.85); run(9.8,12.85,16.85,12.85);
-    box(0.2,1.2,0.2,'#8a5f30',6.2,0.6,12.85); box(0.2,1.2,0.2,'#8a5f30',9.8,0.6,12.85);
+    run(-4.5,-2.5,20.5,-2.5);
+    run(-4.5,-2.5,-4.5,15.5); run(20.5,-2.5,20.5,15.5);
+    run(-4.5,15.5,6.5,15.5); run(9.5,15.5,20.5,15.5);
+    // bigger packed-earth yard under the wider fence
+    box(25.4,0.05,18.4,'#b39362',8,-0.015,6.5);
+    box(0.2,1.2,0.2,'#8a5f30',6.5,0.6,15.5); box(0.2,1.2,0.2,'#8a5f30',9.5,0.6,15.5);
     // village houses around, low rise, flat roofs and hip roofs, along the road grid
     var HC=['#e3cfa8','#d9b98a','#ead9b8','#cfae7a','#e8c9a0','#d7bf98'], RC=['#b5543a','#c4694a','#a4482f'];
     var placed=0;
-    for(var n=0;placed<58&&n<600;n++){ var ang=hash(n*3.3)*6.283, rad=20+hash(n*5.1)*26, x=GCX+Math.cos(ang)*rad*1.3, z=GCZ+Math.sin(ang)*rad; if(Math.abs(x-GCX)<14&&Math.abs(z-GCZ)<11) continue; placed++;
+    for(var n=0;placed<58&&n<600;n++){ var ang=hash(n*3.3)*6.283, rad=20+hash(n*5.1)*26, x=GCX+Math.cos(ang)*rad*1.3, z=GCZ+Math.sin(ang)*rad; if(Math.abs(x-GCX)<19&&Math.abs(z-GCZ)<21) continue; placed++;
       var w=2.6+hash(n)*3.6, d=2.6+hash(n*2)*3.2, hh=2.6+hash(n*7)*4.2, col=HC[n%6]; var by=GY+hh/2;
       box(w,hh,d,col,x,by,z); box(w+0.2,0.22,d+0.2,'#efe2c3',x,GY+hh+0.05,z);
       if(n%3===0){ c4(Math.max(w,d)*0.78,1.4+hash(n*4)*0.8,RC[n%3],x,GY+hh+0.85,z); }
@@ -151,10 +153,10 @@
     [[-30,-20],[44,30]].forEach(function(p,pi){ var px=p[0],pz=p[1]; trunk(2.1,9,'#d9c3a0',px,GY+4.5,pz); c4(2.4,2.6,'#c4694a',px,GY+10.2,pz); for(var r=0;r<5;r++) for(var a=0;a<8;a++){ var an=a/8*6.283+r*0.4; box(0.3,0.3,0.1,'#3a2a1e',px+Math.cos(an)*2.1,GY+2+r*1.5,pz+Math.sin(an)*2.1).rotation.y=-an+1.571; } });
     // palms and round trees on field edges
     var pc=['#3f8a3a','#4f9a44','#2f7a30','#5aa24a'];
-    for(var pn=0;pn<70;pn++){ var pa=hash(pn*8.8)*6.283, pr=13+hash(pn*4.4)*38, ppx=GCX+Math.cos(pa)*pr*1.3, ppz=GCZ+Math.sin(pa)*pr; if(Math.abs(ppx-GCX)<12&&Math.abs(ppz-GCZ)<9.5) continue; var ph=5.5+hash(pn)*4;
+    for(var pn=0;pn<70;pn++){ var pa=hash(pn*8.8)*6.283, pr=13+hash(pn*4.4)*38, ppx=GCX+Math.cos(pa)*pr*1.3, ppz=GCZ+Math.sin(pa)*pr; if(Math.abs(ppx-GCX)<16&&Math.abs(ppz-GCZ)<18) continue; var ph=5.5+hash(pn)*4;
       trunk(0.2,ph,'#8a6a46',ppx,GY+ph/2,ppz); for(var fr=0;fr<7;fr++){ var fa=fr/7*6.283+pn; var fm=box(0.18,0.06,2.6,pc[fr%4],ppx+Math.cos(fa)*1.1,GY+ph+0.1,ppz+Math.sin(fa)*1.1); fm.rotation.y=-fa+1.571; fm.rotation.x=0.45; }
       blob(0.5,0.35,0.5,'#6b4f2e',ppx,GY+ph,ppz); }
-    for(var tn=0;tn<66;tn++){ var ta=hash(tn*6.1)*6.283, tr=12+hash(tn*9.3)*34, tx=GCX+Math.cos(ta)*tr*1.3, tz=GCZ+Math.sin(ta)*tr; if(Math.abs(tx-GCX)<11.5&&Math.abs(tz-GCZ)<9.2) continue; var th=1.6+hash(tn)*1.2, s=1.4+hash(tn*2)*1.1;
+    for(var tn=0;tn<66;tn++){ var ta=hash(tn*6.1)*6.283, tr=12+hash(tn*9.3)*34, tx=GCX+Math.cos(ta)*tr*1.3, tz=GCZ+Math.sin(ta)*tr; if(Math.abs(tx-GCX)<15&&Math.abs(tz-GCZ)<18) continue; var th=1.6+hash(tn)*1.2, s=1.4+hash(tn*2)*1.1;
       trunk(0.22,th,'#6b4a2e',tx,GY+th/2,tz); blob(s,s*0.85,s,pc[tn%4],tx,GY+th+s*0.7,tz); blob(s*0.7,s*0.65,s*0.7,pc[(tn+1)%4],tx+s*0.5,GY+th+s*1.1,tz+s*0.2); }
 
     // low rise so the horizon is not a flat plane: long soft hills beyond the village
@@ -164,14 +166,14 @@
     // hedge and near trees just past the fence (visible from the normal camera)
     var hcol=['#3f7a24','#4f8f2c','#356a1e'];
     function hedge(x,z,w,d){ for(var q=0;q<Math.round(w*d/3.2);q++){ var hx2=x+(hash(q*3.1)-0.5)*w, hz2=z+(hash(q*5.7)-0.5)*d; blob(0.42+hash(q)*0.22,0.34+hash(q*2)*0.18,0.4+hash(q*3)*0.2,hcol[q%3],hx2,0.3,hz2); } }
-    hedge(8,-3.4,17,1.0); hedge(-4.2,6.6,1.0,11); hedge(20.2,6.6,1.0,11);
-    hedge(2.6,17.6,8,1.0); hedge(13.6,17.6,8,1.0);
-    for(var nt=0;nt<10;nt++){ var nx=[-6.5,21.5,4.2,12.4,-6.0,21.0][nt%6]+(hash(nt*7)-0.5)*1.2, nz=[-5.6,-5.6,19.4,19.4,19.2,-5.4][nt%6]+(hash(nt*3)-0.5)*1.2;
+    hedge(8,-6,26,1.0); hedge(-8,6.5,1.0,19); hedge(24,6.5,1.0,19);
+    
+    for(var nt=0;nt<10;nt++){ var nx=[-9.5,25.5,-8.5,24.5,-9.0,25.0][nt%6]+(hash(nt*7)-0.5)*1.2, nz=[-8.6,-8.6,27.4,27.4,12.2,12.4][nt%6]+(hash(nt*3)-0.5)*1.2;
       var s2=1.1+hash(nt*5)*0.5; trunk(0.24,1.8,'#6b4a2e',nx,0.9,nz); blob(s2,s2*0.9,s2,'#4f9a44',nx,1.8+s2*0.7,nz); blob(s2*0.7,s2*0.6,s2*0.7,'#3f8a3a',nx+s2*0.5,1.8+s2*1.1,nz+s2*0.2); }
     // dirt path out of the gate plus grass tufts along the outside of the fence
-    box(3.4,0.04,3.0,'#b99a66',8,-0.02,14.4); box(3.0,0.04,2.2,'#ad8f5c',8,-0.02,16.4);
+    box(3.4,0.04,3.0,'#b99a66',8,-0.02,17.0); box(3.0,0.04,6.0,'#ad8f5c',8,-0.02,21.0);
     for(var gt=0;gt<70;gt++){ var ga=hash(gt*4.1)*6.283, gr=0; var gx2,gz2;
-      if(gt%2){ gx2=8+(hash(gt*2.3)-0.5)*19.5; gz2=(hash(gt)>0.5?-1.2:14.2)+(hash(gt*3)-0.5)*0.8; } else { gx2=(hash(gt)>0.5?-2.2:18.2)+(hash(gt*5)-0.5)*0.8; gz2=6.7+(hash(gt*7)-0.5)*12.6; }
+      if(gt%2){ gx2=8+(hash(gt*2.3)-0.5)*25; gz2=(hash(gt)>0.5?-3.9:16.9)+(hash(gt*3)-0.5)*0.8; } else { gx2=(hash(gt)>0.5?-5.5:21.5)+(hash(gt*5)-0.5)*0.8; gz2=6.5+(hash(gt*7)-0.5)*18; }
       var gs=0.8+hash(gt)*0.6; box(0.05*gs,0.34*gs,0.05*gs,'#4b6a24',gx2,0.17*gs,gz2); box(0.04*gs,0.28*gs,0.04*gs,'#5f7a2e',gx2+0.07,0.14*gs,gz2+0.05); }
     // field props: haystacks and a few scarecrows far out
     for(var hn=0;hn<24;hn++){ var hx=GCX+(hash(hn*3.7)-0.5)*130, hz=GCZ+(hash(hn*5.9)-0.5)*130; if(Math.abs(hx-GCX)<22&&Math.abs(hz-GCZ)<19) continue; c4(1.1,1.6,'#d8b94a',hx,GY+0.8,hz,0); box(0.9,0.5,0.9,'#c4a23a',hx+2,GY+0.25,hz+0.5); }
