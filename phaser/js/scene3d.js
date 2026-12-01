@@ -142,6 +142,14 @@
     box(0.06,0.18,0.06,'#e8b83a',ax+aw*0.5+0.35,1.1,az+ad+0.1,aviaryG,false); box(0.12,0.04,0.06,'#44525f',ax+aw*0.5+0.35,1.22,az+ad+0.1,aviaryG,false);
     cyl(0.07,0.08,'#e8b83a',ax+aw*0.3,ah-0.62,az+ad*0.5,aviaryG,false); box(0.01,0.3,0.01,'#7a6a58',ax+aw*0.3,ah-0.4,az+ad*0.5,aviaryG,false);
     box(0.42,0.32,0.34,'#a8743c',ax+aw-0.3,1.0,az+0.3,aviaryG,false); box(0.5,0.05,0.4,'#6b4426',ax+aw-0.3,1.2,az+0.3,aviaryG,false); cyl(0.07,0.02,'#1a1008',ax+aw-0.3,1.0,az+0.48,aviaryG,false).rotation.x=1.57;
+    // m55: cage redraw pass - close the open back face, true grid mesh, furnished interior
+    box(aw,ah,0.02,gl,ax+aw/2,ah/2,az,aviaryG,false);
+    for(var wbb=1;wbb<17;wbb++){ box(0.018,ah-0.12,0.018,wm,ax+wbb*aw/17,ah/2,az,aviaryG,false); }
+    [0.3,0.9,1.5,2.1].forEach(function(ry){ box(aw,0.012,0.012,wm,ax+aw/2,ry,az+ad,aviaryG,false); box(aw,0.012,0.012,wm,ax+aw/2,ry,az,aviaryG,false); box(0.012,0.012,ad,wm,ax,ry,az+ad/2,aviaryG,false); box(0.012,0.012,ad,wm,ax+aw,ry,az+ad/2,aviaryG,false); });
+    box(aw-0.2,0.03,ad-0.2,'#e6bd48',ax+aw/2,0.12,az+ad/2,aviaryG,false);
+    for(var st2=0;st2<8;st2++){ var sa2=st2*1.9; box(0.3,0.012,0.012,st2%2?'#d9ab3e':'#c99b2e',ax+aw/2+Math.cos(sa2)*0.9,0.145,az+ad/2+Math.sin(sa2)*0.55,aviaryG,false).rotation.y=sa2; }
+    cyl(0.18,0.06,'#a8743c',ax+0.6,0.16,az+0.5,aviaryG,false); cyl(0.15,0.03,'#d9b65c',ax+0.6,0.2,az+0.5,aviaryG,false);
+    cyl(0.14,0.05,'#b5603c',ax+1.0,0.15,az+0.55,aviaryG,false); cyl(0.11,0.02,'#58b4e8',ax+1.0,0.18,az+0.55,aviaryG,false);
     // m13 interior: two perch rods, seed dish, water bowl, nest basket, swing (all inside the cage)
     box(aw-0.3,0.05,0.05,'#8a5a30',ax+aw/2,1.15,az+ad*0.35,aviaryG); box(aw-0.3,0.05,0.05,'#8a5a30',ax+aw/2,1.65,az+ad*0.7,aviaryG);
     box(0.05,1.15,0.05,'#8a5a30',ax+0.25,0.58,az+ad*0.35,aviaryG); box(0.05,1.65,0.05,'#8a5a30',ax+aw-0.25,0.83,az+ad*0.7,aviaryG);
