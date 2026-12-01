@@ -174,8 +174,9 @@
       if(n%3===0){ c4(Math.max(w,d)*0.78,1.4+hash(n*4)*0.8,RC[n%3],x,GY+hh+0.85,z); }
       else if(n%7===3){ box(w*0.7,0.9,d*0.7,col,x,GY+hh+0.5,z); c4(Math.max(w,d)*0.6,1.2,RC[(n+1)%3],x,GY+hh+1.4,z); }
       else { box(w*0.9,0.22,d*0.9,'#c8b490',x,GY+hh+0.2,z); if(n%4===1) trunk(0.5,0.9,'#4a5560',x+w*0.2,GY+hh+0.7,z); if(n%5===2) box(0.9,1.0,0.9,'#d9c3a0',x-w*0.25,GY+hh+0.7,z+d*0.2); }
-      var fl=Math.max(1,Math.floor(hh/2.2)); for(var f=0;f<fl;f++){ for(var q=0;q<2;q++){ box(0.55,0.8,0.12,'#33261b',x+(q?0.3:-0.3)*w,GY+0.95+f*2.0,z+d/2+0.02); } }
-      box(0.7,1.5,0.12,'#6b4423',x,GY+0.8,z+d/2+0.03); }
+      var fl=Math.max(1,Math.floor(hh/2.2)); for(var f=0;f<fl;f++){ for(var q=0;q<2;q++){ var wx=x+(q?0.3:-0.3)*w, wy=GY+0.95+f*2.0; box(0.93,1.16,0.06,'#fff8ec',wx,wy,z+d/2+0.008); box(0.55,0.8,0.12,'#33261b',wx,wy,z+d/2+0.03); box(1.0,0.09,0.24,'#8a6f4a',wx,wy-0.5,z+d/2+0.06); } }
+      // m57/m58: door frame + canopy; window frames/sills above (visual only - positions and footprints unchanged). m58: higher contrast so they read at distance
+      box(1.06,1.86,0.06,'#fff8ec',x,GY+0.9,z+d/2+0.008); box(0.7,1.5,0.12,'#6b4423',x,GY+0.8,z+d/2+0.04); box(1.2,0.1,0.5,'#d4692f',x,GY+1.82,z+d/2+0.18); }
     // pigeon towers (landmark)
     [[-30,-20],[44,30]].forEach(function(p,pi){ var px=p[0],pz=p[1]; trunk(2.1,9,'#d9c3a0',px,GY+4.5,pz); c4(2.4,2.6,'#c4694a',px,GY+10.2,pz); for(var r=0;r<5;r++) for(var a=0;a<8;a++){ var an=a/8*6.283+r*0.4; box(0.3,0.3,0.1,'#3a2a1e',px+Math.cos(an)*2.1,GY+2+r*1.5,pz+Math.sin(an)*2.1).rotation.y=-an+1.571; } });
     // palms and round trees on field edges
