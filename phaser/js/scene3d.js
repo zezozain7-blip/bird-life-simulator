@@ -61,7 +61,7 @@
     var pave=texPave(); pave.repeat.set(18,13); var brick=texBrick(), roofT=texRoof(), woodT=texWood();
     // roof slab + ground (top has the paving texture)
     var slab=new THREE.Mesh(GB(),[mat('#b79a72'),mat('#b79a72'),new THREE.MeshLambertMaterial({map:pave,color:'#e2d6bf'}),mat('#8a6e4c'),mat('#b79a72'),mat('#b79a72')]);
-    slab.scale.set(18,0.5,12.6); put(slab,8,-0.25,6.7,world,false,true); if(window.BLS_FARM&&window.BLS_FARM_API) window.BLS_FARM_API.ground(slab,{box:box,cone:cone,sph:sph,cyl:cyl});
+    slab.scale.set(18,0.5,12.6); put(slab,8,-0.25,6.7,world,false,true); if(window.BLS_FARM&&window.BLS_FARM_API) window.BLS_FARM_API.ground(slab,{box:box,cone:cone,sph:sph,cyl:cyl,world:world});
     var bm=new THREE.MeshLambertMaterial({map:brick,color:'#ffffff'}), cap=mat('#e6cfa8');
     function wall(x,z,w,d,h){ var b=new THREE.Mesh(GB(),bm); b.scale.set(w,h,d); put(b,x,h/2,z,world); box(w+0.08,0.1,d+0.08,'#e6cfa8',x,h+0.05,z); }
     wall(8,0.55,18,0.35,1.2); wall(-0.85,6.7,0.35,12.6,1.0); wall(16.85,6.7,0.35,12.6,1.0); wall(8,12.85,18,0.3,0.42);
