@@ -4,6 +4,11 @@
 (function(){
   'use strict';
   var Sim=BLS.Sim, L=BLS.LAYOUT, C=BLS.CFG, Gen=BLS.Gen;
+  // m50: in farm mode the WHOLE fenced yard is the birds' floor (the small L-shape stays in shared sim.js for 2D).
+  // Fenced yard = world x -4.5..20.5, z -2.5..15.5 -> sim x -2.5..15.5, y -4.5..20.5 (0.5 margin kept). The loft block stays off-limits.
+  if(window.BLS_FARM){ var YW={x0:-2.0,x1:15.0,y0:-4.0,y1:20.0};
+    L.walkable=function(x,y){ return x>YW.x0&&x<YW.x1&&y>YW.y0&&y<YW.y1&&!(x<2.9&&y>0.7&&y<5.9); };
+    L.randSpot=function(){ var best=null,bd=-1; for(var i=0;i<24;i++){ var x=YW.x0+0.3+Math.random()*(YW.x1-YW.x0-0.6), y=YW.y0+0.3+Math.random()*(YW.y1-YW.y0-0.6); if(!L.walkable(x,y)) continue; var md=9; var bs=Sim.G?Sim.G.birds:[]; for(var j=0;j<bs.length;j++){ if(bs[j].z>0.05) continue; var d=Math.hypot(bs[j].x-x,bs[j].y-y); if(d<md) md=d; } if(md>bd){ bd=md; best={x:x,y:y,z:0}; } if(bd>1.6) break; } return best||{x:5,y:5,z:0}; }; }
   var renderer, scene, camera, world, dyn, sun, hemi, moon, ray=new THREE.Raycaster(), V=new THREE.Vector3(), V2=new THREE.Vector3();
   var W=window.innerWidth, H=window.innerHeight, stats={draw:0,tris:0};
   var follow=false, sel=-1, home=null, rainOn=false;
@@ -91,6 +96,7 @@
     lantern=box(0.14,0.22,0.14,new THREE.MeshBasicMaterial({color:'#ffd27a'}),5.9,1.6,2.1,world,false); box(0.18,0.04,0.18,'#4a2e1c',5.9,1.74,2.1); box(0.04,0.4,0.04,'#4a2e1c',5.9,1.95,2.1);
     // vine on the roof edge
     for(var v=0;v<10;v++){ sph(0.2+rnd()*0.12,0.14,0.18,v%2?'#34b83a':'#46d04e',0.7+v*0.45,2.68,3.0+rnd()*0.1,world,false); }
+    if(window.BLS_FARM){ ob(1.75,1.9,1.25); ob(1.75,4.6,1.25); }  // m50: keep ground birds out of the loft block now the yard is walkable
     // water tank (grey drum on a stand) + planters, as in the 2D yard
     stat('tank','تانك المية',9.0,1.6,1.2,3.2,function(){ G3(BLS_GPT.tank(),9.0,1.6,1.7);});
     // planter bed, right front
@@ -125,6 +131,7 @@
     box(0.02,0.5,0.02,'#7a6a58',ax+aw*0.5,ah-0.25,az+ad*0.5,aviaryG,false); box(0.3,0.04,0.06,'#c0463a',ax+aw*0.5,ah-0.52,az+ad*0.5,aviaryG,false);
     avBG=new THREE.Group(); aviaryG.add(avBG);
     aviaryG.userData.aviary=true; world.add(aviaryG);
+    if(window.BLS_FARM) STAT.push({k:'cage',ar:'القفص',ox:4.1,oy:14.0,x:4.1,y:14.0,r:2.0,h:2.4,g:aviaryG});  // m50: the cage is movable in the yard
     // neighbouring Egyptian skyline: varied buildings, water tanks, dishes, a mosque
     var wt=texWin(); var pal=['#ffd27a','#ff9f8a','#7fd6c2','#ffb36b','#9fd0ff','#f7e08a','#ff8fb0','#b5e08a','#f4a96a','#c9a6ff','#8fe0e8','#ffc9a0'];
     var trimC=['#d9402f','#1f7fa8','#f2a31b','#2f9e5a','#8a4fc9','#e8588a'];

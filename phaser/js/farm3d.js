@@ -138,7 +138,7 @@
     run(-4.5,-2.5,-4.5,15.5); run(20.5,-2.5,20.5,15.5);
     run(-4.5,15.5,6.5,15.5); run(9.5,15.5,20.5,15.5);
     // bigger packed-earth yard under the wider fence
-    box(25.4,0.05,18.4,'#6f9438',8,-0.06,6.5);
+    box(25.4,0.05,18.4,'#6f9438',8,-0.03,6.5);
     box(0.3,3.2,0.3,'#8a5f30',6.5,1.6,15.5); box(0.3,3.2,0.3,'#8a5f30',9.5,1.6,15.5);
     // hedge and near trees just past the fence (visible from the normal camera)
     var hcol=['#3f7a24','#4f8f2c','#356a1e'];

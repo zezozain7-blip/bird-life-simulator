@@ -24,16 +24,16 @@
   // ---- bounds: inside the walkable floor with a margin, clear of nests (x<2.9), sacks, aviary; not on top of another item
   // decor can go anywhere on the roof slab except the loft block, aviary, stair house, tank and planter bed
   function okDecor(x,y,self,r){
-    if(x<0.3||x>12.4||y<-0.3||y>16.6) return false;
+    if(window.BLS_FARM){ if(x<-2.0||x>15.0||y<-4.0||y>20.0) return false; } else if(x<0.3||x>12.4||y<-0.3||y>16.6) return false;
     function R(x0,x1,y0,y1){ return x>x0-r&&x<x1+r&&y>y0-r&&y<y1+r; }
-    if(R(0,3.4,0.4,6.3)||R(2.9,5.4,12.0,16.2)) return false;
+    if(R(0,3.4,0.4,6.3)||(!window.BLS_FARM&&R(2.9,5.4,12.0,16.2))) return false;
     var ts=targets(); for(var i=0;i<ts.length;i++){ if(ts[i].id===self) continue; var q=ts[i]; var lim=(q.stat?q.r*0.8:q.decor?Math.min(q.r,0.7):q.r)+Math.min(r,0.7)-0.15; if(Math.hypot(q.x-x,q.y-y)<Math.max(0.4,lim)) return false; }
     return true;
   }
   function okSpot(x,y,self){
     if(self&&(self[0]==='d'||self.indexOf('s_')===0)){ var tt=targets().filter(function(q){ return q.id===self; })[0]; return okDecor(x,y,self,tt?tt.r:0.5); }
     var m=0.35; if(!(L.walkable(x,y)&&L.walkable(x+m,y)&&L.walkable(x-m,y)&&L.walkable(x,y+m)&&L.walkable(x,y-m))) return false;
-    if(x<3.4||x>11.1||y<3.8) return false;
+    if(window.BLS_FARM){ if(x<-1.5||x>14.5||y<-3.5||y>19.5) return false; } else if(x<3.4||x>11.1||y<3.8) return false;
     var ts=targets(); for(var i=0;i<ts.length;i++){ if(ts[i].id===self) continue; if(Math.hypot(ts[i].x-x,ts[i].y-y)<((ts[i].decor||ts[i].stat)?ts[i].r*0.8+0.55:1.5)) return false; }
     return true;
   }
@@ -65,7 +65,7 @@
   window.addEventListener('pointermove',function(e){
     if(!E.drag||e.pointerId!==E.drag.pid) return; e.stopPropagation(); e.preventDefault();
     var g=BLS.Scene.gridAt(e.clientX,e.clientY), nx=SN(g.x+E.drag.dx), ny=SN(g.y+E.drag.dy), t=targets().filter(function(q){ return q.id===E.drag.id; })[0]; if(!t) return;
-    nx=Math.max(0,Math.min(14,nx)); ny=Math.max(t.stat?-0.3:0,Math.min((t.decor||t.stat)?17:14,ny)); t.set(nx,ny); var ok=okSpot(nx,ny,t.id); E.drag.bad=!ok; if(ok) E.drag.last=[nx,ny]; dock();
+    if(window.BLS_FARM){ nx=Math.max(-2,Math.min(15,nx)); ny=Math.max(-4,Math.min(20,ny)); } else { nx=Math.max(0,Math.min(14,nx)); ny=Math.max(t.stat?-0.3:0,Math.min((t.decor||t.stat)?17:14,ny)); } t.set(nx,ny); var ok=okSpot(nx,ny,t.id); E.drag.bad=!ok; if(ok) E.drag.last=[nx,ny]; dock();
   },true);
   function end(e){
     if(!E.drag||e.pointerId!==E.drag.pid) return; e.stopPropagation(); var d=E.drag; E.drag=null;
@@ -100,7 +100,8 @@
   E.draw=function(c,P,pass){
     var ts=targets(), d=E.drag, dt=d&&ts.filter(function(q){ return q.id===d.id; })[0];
     if(pass==='grid'){
-      for(var gx=3;gx<=11.5;gx+=0.5) for(var gy=3.5;gy<=11.5;gy+=0.5){ if(!L.walkable(gx,gy)) continue; var near=dt&&Math.hypot(gx-dt.x,gy-dt.y)<2.6, p=P(gx,gy,0), big=(gx%1===0&&gy%1===0); c.fillStyle=near?'rgba(255,233,168,0.85)':(big?'rgba(255,255,255,0.32)':'rgba(255,255,255,0.14)'); c.beginPath(); c.arc(p[0],p[1],near?2.4:(big?1.8:1.1),0,6.3); c.fill(); }
+      var F=window.BLS_FARM, gx0=F?-2:3, gx1=F?15:11.5, gy0=F?-4:3.5, gy1=F?20:11.5;
+      for(var gx=gx0;gx<=gx1;gx+=0.5) for(var gy=gy0;gy<=gy1;gy+=0.5){ if(!L.walkable(gx,gy)) continue; var near=dt&&Math.hypot(gx-dt.x,gy-dt.y)<2.6, big=(gx%1===0&&gy%1===0); if(F&&!near&&!big) continue; var p=P(gx,gy,0); c.fillStyle=near?'rgba(255,233,168,0.85)':(big?'rgba(255,255,255,0.32)':'rgba(255,255,255,0.14)'); c.beginPath(); c.arc(p[0],p[1],near?2.4:(big?1.8:1.1),0,6.3); c.fill(); }
       return;
     }
     ts.forEach(function(t){ var p=P(t.x,t.y,0), sel=E.sel===t.id, isd=dt&&dt.id===t.id;
