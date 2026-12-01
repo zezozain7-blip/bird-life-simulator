@@ -115,6 +115,10 @@
     if(window.BLS_FARM){ OBST_LOFT.push(ob(1.75,1.9,1.25), ob(1.75,4.6,1.25)); STAT.push({k:'loft',ar:'الغية',ox:2.2,oy:3.325,x:2.2,y:3.325,r:2.0,h:2.9,g:loftG}); }  // m51: movable loft + following collision
     // water tank (grey drum on a stand) + planters, as in the 2D yard
     stat('tank','تانك المية',9.0,1.6,1.2,3.2,function(){ G3(BLS_GPT.tank(),9.0,1.6,1.7);});
+    // m54: ground the tank (its base ring floats ~0.14) + tap downpipe into a clay pot
+    box(1.7,0.14,1.7,'#7d8285',9.0,0.07,1.6,world,false); box(1.8,0.04,1.8,'#8d9295',9.0,0.02,1.6,world,false);
+    cyl(0.03,0.42,'#777f7d',9.0,0.38,2.56,world,false);
+    cyl(0.19,0.22,'#c8683c',9.0,0.11,2.56,world,false); cyl(0.21,0.04,'#d9794a',9.0,0.23,2.56,world,false); cyl(0.16,0.02,'#58b4e8',9.0,0.24,2.56,world,false);
     // planter bed, right front
     if(!window.BLS_FARM)     [0,1,2].forEach(function(n){ var cx=9.4+n*2.6; stat('planter'+n,'حوض زرع '+(n+1),cx,10.9,1.1,1.0,function(){ box(2.5,0.35,1.3,'#9d6a3c',cx,0.18,10.9); box(2.3,0.05,0.95,'#5a3a22',cx,0.37,10.9,world,false); for(var b=0;b<5;b+=2){ var bx=cx-1.0+b*0.5, bc=['#34b83a','#46d04e','#2a9a32'][b%3]; var pb=BLS_GPT.bush(); pb.scale.set(1.5+hash(b+n)*0.3,1.3+hash(b+n*3)*0.5,1.5); pb.rotation.y=b*1.3+n; pb.position.set(bx,0.36,10.9+(b%2?0.18:-0.12)); world.add(pb); if(b%2===0) sph(0.07,0.07,0.07,['#ff6a6a','#ffd45e','#fff','#ff9a3d'][(b+n)%4],bx+0.1,0.82+hash(b+9)*0.1,10.95+(b%2?0.3:-0.05),world,false); } }); });
 
@@ -340,6 +344,12 @@
     for(var tk=0;tk<5;tk++) box(0.14,0.018,0.03,'#f4f0e0',0.22,0.22+tk*0.24,0.48,barrelG,false);
     box(0.5,0.22,0.03,'#f0c040',0,1.25,0.2,barrelG,false).rotation.x=-1.0;
     var bgg=mkGauge(); bgg.position.set(0,1.95,0); bgg.scale.set(1.15,0.46,1); barrelG.add(bgg); barrelG.userData.gauge=bgg;
+    // m54: burlap feed sack leaning on the barrel, scoop on the lid, spilled grain (inside barrelG so they move with it)
+    var sk=new THREE.Group(); sk.position.set(0.72,0,0.12); sk.rotation.z=-0.32; sk.rotation.y=0.4; barrelG.add(sk);
+    sph(0.27,0.36,0.22,'#c8a878',0,0.32,0,sk,false); sph(0.22,0.14,0.18,'#c8a878',0,0.6,0,sk,false);
+    sph(0.1,0.07,0.09,'#a8885c',0,0.72,0,sk,false); box(0.07,0.09,0.07,'#8a6c42',0.05,0.76,0,sk,false);
+    for(var sg=0;sg<6;sg++) sph(0.03,0.02,0.03,['#f0cf7a','#e8c25a','#d9a43a'][sg%3],0.95+hash(sg*2.3)*0.3,0.02,0.3+hash(sg*4.1)*0.3,barrelG,false);
+    box(0.12,0.05,0.12,'#d9d2c0',-0.32,1.45,0.12,barrelG,false); box(0.03,0.03,0.16,'#d9d2c0',-0.32,1.45,0.26,barrelG,false);
     barrelG.traverse(function(o){ if(o.isMesh||o.isSprite) o.userData.pick='sacks'; }); barrelG.position.set(BARREL.x,0,BARREL.z); dyn.add(barrelG); STAT.push({k:'barrel',ar:'برميل العلف',ox:9.3,oy:3.9,x:9.3,y:3.9,r:0.55,h:2.0,g:barrelG,abs:true});
     for(var e=0;e<14;e++){ var eg=sph(0.085,0.11,0.085,'#fff6dc',0,0,0,dyn,true); eg.visible=false; eggPool.push(eg); }
     dirtI=new THREE.InstancedMesh(new THREE.CircleGeometry(0.1,6),new THREE.MeshLambertMaterial({color:'#8a7f66'}),48); dirtI.rotation.x=-Math.PI/2; dirtI.count=0; dyn.add(dirtI);
