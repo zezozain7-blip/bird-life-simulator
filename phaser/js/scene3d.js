@@ -92,6 +92,7 @@
       var col=n%4,row=(n/4)|0, cx=NX[col], fy=NEST_Y[row];
       var st=cyl(0.38,0.05,'#e6bd48',cx,fy+0.03,2.3,world,false); nestStraw.push(st);
       for(var k=0;k<7;k++){ var a=k*0.9, rr=0.3; var s=box(0.2,0.015,0.015,'#c99b2e',cx+Math.cos(a)*rr*0.8,fy+0.065,2.3+Math.sin(a)*rr*0.8,world,false); s.rotation.y=a*1.7; }
+      for(var k2=0;k2<8;k2++){ var a2=k2*0.785; box(0.15,0.055,0.045,k2%2?'#d9ab3e':'#b8892a',cx+Math.cos(a2)*0.37,fy+0.045,2.3+Math.sin(a2)*0.37,world,false).rotation.y=-a2; }
       var door=box(0.92,0.8,0.05,new THREE.MeshLambertMaterial({map:woodT,color:'#9a9a9a'}),cx,fy+0.4,2.58); door.userData.nest=n; nestDoor.push(door);
       var lk=sph(0.05,0.05,0.04,'#e8c46a',cx,fy+0.4,2.62,world,false); door.userData.lock=lk;
       var pl=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.2),new THREE.MeshBasicMaterial({map:texNum(n+1)})); pl.position.set(cx,fy-0.1+0.03,2.63); pl.rotation.x=0; world.add(pl);
@@ -312,16 +313,19 @@
       box(1.72,0.03,0.48,'#4a2e1c',0,0.66,0,f,false);
       [[-0.8,-0.22],[0.8,-0.22],[-0.8,0.22],[0.8,0.22]].forEach(function(q){ box(0.14,0.36,0.14,'#7a4e26',q[0],0.18,q[1],f,false); });
       box(0.14,0.30,0.66,'#8a5a30',-0.98,0.51,0,f,false); box(0.14,0.30,0.66,'#8a5a30',0.98,0.51,0,f,false); box(1.86,0.02,0.02,'#5a3a1c',0,0.58,0.32,f,false); box(1.86,0.02,0.02,'#d9a469',0,0.71,0.35,f,false);
-      var gr=sph(1,1,1,'#7d5418',0,0.595,0,f,false); gr.scale.set(0.86,0.075,0.25); var gr2=sph(1,1,1,'#96661f',0,0.615,0,f,false); gr2.scale.set(0.66,0.06,0.18);
+      var gr=sph(1,1,1,'#c19a3e',0,0.595,0,f,false); gr.scale.set(0.86,0.075,0.25); var gr2=sph(1,1,1,'#d9b65c',0,0.615,0,f,false); gr2.scale.set(0.66,0.06,0.18);
       var sdg=new THREE.Group(); f.add(sdg);
       for(var s3=0;s3<20;s3++){ var ax=hash(s3*1.7)*1.64-0.82, az=hash(s3*3.3)*0.44-0.22; sph(0.075,0.05,0.07,['#f0cf7a','#e8c25a','#ffe9a8','#d9a43a','#f5dd94','#c9952c'][s3%6],ax,0.615+hash(s3*5.5)*0.05,az,sdg,false); }
       for(var sd=0;sd<9;sd++){ var sa=sd*2.4; sph(0.04,0.02,0.04,'#d9a43a',Math.cos(sa)*(0.85+sd*0.06),0.012,Math.sin(sa)*(0.34+sd*0.03),f,false); }
+      for(var pl2=0;pl2<3;pl2++){ box(1.84,0.015,0.015,'#8a5a2c',0,0.42+pl2*0.09,0.315,f,false); box(1.84,0.015,0.015,'#8a5a2c',0,0.42+pl2*0.09,-0.315,f,false); }
+      [[-0.93,-0.3],[0.93,-0.3],[-0.93,0.3],[0.93,0.3]].forEach(function(q){ box(0.08,0.1,0.08,'#5a5a5a',q[0],0.62,q[1],f,false); });
       var gg=mkGauge(); gg.position.set(0,1.35,0); gg.scale.set(1.15,0.48,1); f.add(gg);
       f.userData={bowl:bowl,rim:rim,grain:gr,grain2:gr2,seeds:sdg,gauge:gg,pick:'feeder'}; dyn.add(f); feedG.push(f); [bowl,gr,gr2,rim,gg].forEach(function(m){ m.userData.pick='feeder'; }); }
     for(var j=0;j<4;j++){ var w=new THREE.Group();
       // stylized clay basin on a wooden stand, with a jug-style level column
       var tray=cyl(0.55,0.20,'#b5603c',0,0.10,0,w); box(0.001,0.001,0.001,'#000',0,0,0,w,false); cyl(0.60,0.06,'#d07a4c',0,0.21,0,w); cyl(0.52,0.18,'#8a4a2c',0,0.05,0,w,false);
-      var wat=cyl(0.47,0.03,'#58b4e8',0,0.225,0,w,false);
+      cyl(0.565,0.025,'#a0502c',0,0.14,0,w,false); cyl(0.555,0.02,'#c06a42',0,0.05,0,w,false);
+      var wat=cyl(0.47,0.03,'#58b4e8',0,0.225,0,w,false); cyl(0.38,0.006,'#bfe8f8',0,0.02,0,wat,false);
       var bt=new THREE.Mesh(GC(),mat('#e0efe8',{transparent:true,opacity:0.4,depthWrite:false})); bt.scale.set(0.22,0.8,0.22); put(bt,0,0.6,0,w,false);
       var lvl=cyl(0.19,1,'#3aa6e8',0,0.3,0,w,false); var capm=cyl(0.25,0.1,'#8a5a30',0,1.04,0,w); cyl(0.3,0.04,'#b9824a',0,1.1,0,w,false);
       [-1,1].forEach(function(sx){ box(0.09,0.8,0.09,'#8a5a30',sx*0.36,0.5,0,w,false); box(0.09,0.08,0.62,'#6a4426',sx*0.36,0.09,0,w,false); }); box(0.8,0.06,0.10,'#b9824a',0,0.9,0,w,false);
@@ -681,7 +685,7 @@
   function syncProps(G,t){
     // dishes and drinkers
     var fl=[L.feeder].concat(G.xf||[]), fu=[G.feeder].concat(G.xf||[]); var tier=Math.min(G.fTier||0,4);
-    for(var i=0;i<4;i++){ var g=feedG[i]; if(i<fl.length){ g.visible=true; g.position.set(fl[i].y,0,fl[i].x); var u=fu[i]||{}, cap=Math.max(0.01,Sim.feederCap()); var f=Math.max(0,Math.min(1,(u.grain||0)/cap)); var rs=0.8+tier*0.12; g.scale.set(rs,1,rs); g.userData.grain.scale.set(0.86,0.03+f*0.075,0.25); g.userData.grain2.scale.set(0.66,0.03+f*0.06,0.18); g.userData.grain.visible=g.userData.grain2.visible=f>0.01; g.userData.seeds.visible=f>0.01; g.userData.seeds.position.y=f*0.03; setGauge(g.userData.gauge,f,Math.round(f*100)+'%');} else g.visible=false; }
+    for(var i=0;i<4;i++){ var g=feedG[i]; if(i<fl.length){ g.visible=true; g.position.set(fl[i].y,0,fl[i].x); var u=fu[i]||{}, cap=Math.max(0.01,Sim.feederCap()); var f=Math.max(0,Math.min(1,(u.grain||0)/cap)); var rs=0.8+tier*0.12; g.scale.set(rs,1,rs); g.userData.grain.scale.set(0.84,0.045+f*0.07,0.24); g.userData.grain2.scale.set(0.6,0.035+f*0.055,0.16); g.userData.grain.visible=g.userData.grain2.visible=f>0.01; g.userData.seeds.visible=f>0.01; g.userData.seeds.position.y=f*0.03; setGauge(g.userData.gauge,f,Math.round(f*100)+'%');} else g.visible=false; }
     var wl=[L.water].concat(G.xw||[]), wu=[G.water].concat(G.xw||[]); var wt=Math.min(G.wTier||0,3);
     for(var j=0;j<4;j++){ var w=waterG[j]; if(j<wl.length){ w.visible=true; w.position.set(wl[j].y,0,wl[j].x); var uu=wu[j]||{}, wc=Math.max(1,Sim.waterCap()); var q=Math.max(0,Math.min(1,(uu.amt||0)/wc)); var ws=0.85+wt*0.1; w.scale.set(ws,0.9+wt*0.08,ws); w.userData.lvl.scale.y=Math.max(0.02,0.8*q); w.userData.lvl.position.y=0.15+0.4*q; w.userData.water.visible=q>0.01; setGauge(w.userData.gauge,q,Math.round(q*100)+'%');} else w.visible=false; }
     // barrel level
