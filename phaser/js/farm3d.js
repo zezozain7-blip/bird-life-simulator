@@ -91,7 +91,7 @@
   }
 
   // ---------- village and fields (stage 2): replaces the city in the farm setting
-  var GCX=8, GCZ=6.7, GS=300, GY=-6.0;
+  var GCX=8, GCZ=6.7, GS=300, GY=0.0;
   function paintFields(){
     var N=2048, cv=document.createElement('canvas'); cv.width=N; cv.height=N; var c=cv.getContext('2d'); var k=N/GS;
     function U(x){ return (x-(GCX-GS/2))*k; } function V(z){ return (z-(GCZ-GS/2))*k; }
@@ -125,11 +125,17 @@
     function blob(rx,ry,rz,col,x,y,z){ var m=sph(rx,ry,rz,col,x,y,z); m.geometry=ico; return m; }
     function trunk(r,h,col,x,y,z){ var m=cyl(r,h,col,x,y,z); m.geometry=cyl6; return m; }
     // ground plane with painted fields
-    var gm=new THREE.Mesh(new THREE.PlaneGeometry(GS,GS),new THREE.MeshLambertMaterial({map:paintFields(),color:'#ffffff'})); gm.rotation.x=-Math.PI/2; gm.position.set(GCX,GY,GCZ); gm.receiveShadow=true; H.world.add(gm); BLS_FARM_API.ground2=gm;
-    // the farmhouse under the rooftop: mud-brick body, doors and windows on the three visible faces
-    box(18.0,5.6,12.6,'#e0cbab',8,-3.3,6.7); box(18.3,0.5,12.9,'#c9ae86',8,-0.7,6.7); box(18.1,0.8,12.7,'#cbb08a',8,-5.7,6.7);
-    box(18.02,0.9,12.62,'#c2a982',8,-4.9,6.7); box(18.06,0.16,12.66,'#efe2c3',8,-4.4,6.7); box(18.06,0.16,12.66,'#d8c2a0',8,-1.6,6.7);
-    for(var j=0;j<3;j++){ box(0.08,0.9,0.9,'#c2a982',-1.04,-4.9,2.3+j*4.0); box(0.08,0.9,0.9,'#c2a982',17.04,-4.9,2.3+j*4.0); }
+    var gm=new THREE.Mesh(new THREE.PlaneGeometry(GS,GS),new THREE.MeshLambertMaterial({map:paintFields(),color:'#ffffff'})); gm.rotation.x=-Math.PI/2; gm.position.set(GCX,GY-0.03,GCZ); gm.receiveShadow=true; H.world.add(gm); BLS_FARM_API.ground2=gm;
+
+    // wooden fence around the farm yard: posts + two rails, gate opening at the front
+    var FY=0, FH=1.05;
+    function post(x,z){ box(0.14,FH,0.14,'#a87a44',x,FH/2,z); box(0.18,0.06,0.18,'#8a5f30',x,FH+0.02,z); }
+    function rail(x1,z1,x2,z2,y){ var dx=x2-x1,dz=z2-z1,len=Math.sqrt(dx*dx+dz*dz); var m=box(len,0.09,0.06,'#b98a52',(x1+x2)/2,y,(z1+z2)/2); m.rotation.y=-Math.atan2(dz,dx); return m; }
+    function run(x1,z1,x2,z2){ var dx=x2-x1,dz=z2-z1,len=Math.sqrt(dx*dx+dz*dz),n=Math.max(1,Math.round(len/1.7)); for(var i=0;i<=n;i++){ post(x1+dx*i/n,z1+dz*i/n); } rail(x1,z1,x2,z2,FH*0.62); rail(x1,z1,x2,z2,FH*0.28); }
+    run(-0.85,0.55,6.3,0.55); run(9.7,0.55,16.85,0.55);
+    run(-0.85,0.55,-0.85,12.85); run(16.85,0.55,16.85,12.85);
+    run(-0.85,12.85,6.2,12.85); run(9.8,12.85,16.85,12.85);
+    box(0.2,1.2,0.2,'#8a5f30',6.2,0.6,12.85); box(0.2,1.2,0.2,'#8a5f30',9.8,0.6,12.85);
     // village houses around, low rise, flat roofs and hip roofs, along the road grid
     var HC=['#e3cfa8','#d9b98a','#ead9b8','#cfae7a','#e8c9a0','#d7bf98'], RC=['#b5543a','#c4694a','#a4482f'];
     var placed=0;

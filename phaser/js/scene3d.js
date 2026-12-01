@@ -64,7 +64,7 @@
     slab.scale.set(18,0.5,12.6); put(slab,8,-0.25,6.7,world,false,true); if(window.BLS_FARM&&window.BLS_FARM_API) window.BLS_FARM_API.ground(slab,{box:box,cone:cone,sph:sph,cyl:cyl,world:world});
     var bm=new THREE.MeshLambertMaterial({map:brick,color:'#ffffff'}), cap=mat('#e6cfa8');
     function wall(x,z,w,d,h){ var b=new THREE.Mesh(GB(),bm); b.scale.set(w,h,d); put(b,x,h/2,z,world); box(w+0.08,0.1,d+0.08,'#e6cfa8',x,h+0.05,z); }
-    wall(8,0.55,18,0.35,1.2); wall(-0.85,6.7,0.35,12.6,1.0); wall(16.85,6.7,0.35,12.6,1.0); wall(8,12.85,18,0.3,0.42);
+    if(!window.BLS_FARM){     wall(8,0.55,18,0.35,1.2); wall(-0.85,6.7,0.35,12.6,1.0); wall(16.85,6.7,0.35,12.6,1.0); wall(8,12.85,18,0.3,0.42); }
     // loft
     var wd=new THREE.MeshLambertMaterial({map:woodT,color:'#ffffff'}), dk=mat('#4a2e1c'), wdD=mat('#8a5a30');
     var _sh0=world.children.length;
