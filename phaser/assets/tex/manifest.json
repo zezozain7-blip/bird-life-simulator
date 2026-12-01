@@ -1,42 +1,42 @@
 {
  "wood planks": {
-  "file": "assets/tex/wood_planks.png",
+  "file": "assets/tex/wood_planks.jpg",
   "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
  },
  "dark wood": {
-  "file": "assets/tex/dark_wood.png",
+  "file": "assets/tex/dark_wood.jpg",
   "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
  },
  "roof tiles": {
-  "file": "assets/tex/roof_tiles.png",
+  "file": "assets/tex/roof_tiles.jpg",
   "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
  },
  "plaster wall": {
-  "file": "assets/tex/plaster_wall.png",
+  "file": "assets/tex/plaster_wall.jpg",
   "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
  },
  "stone": {
-  "file": "assets/tex/stone.png",
+  "file": "assets/tex/stone.jpg",
   "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
  },
  "dirt": {
-  "file": "assets/tex/dirt.png",
+  "file": "assets/tex/dirt.jpg",
   "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
  },
  "grass": {
-  "file": "assets/tex/grass.png",
+  "file": "assets/tex/grass.jpg",
   "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
  },
  "burlap": {
-  "file": "assets/tex/burlap.png",
+  "file": "assets/tex/burlap.jpg",
   "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
  },
  "corrugated": {
-  "file": "assets/tex/corrugated.png",
+  "file": "assets/tex/corrugated.jpg",
   "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
  },
  "straw": {
-  "file": "assets/tex/straw.png",
+  "file": "assets/tex/straw.jpg",
   "note": "PLACEHOLDER generated checker/stripe tile - replace with the real hand-painted tile (same filename, seamless, ~512px)"
  }
 }

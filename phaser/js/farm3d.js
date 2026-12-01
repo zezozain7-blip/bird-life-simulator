@@ -14,10 +14,10 @@
     // farm yard ground: packed earth with grass patches, wheel ruts, straw and pebbles (no paving)
     // m46: grass ground. It used to be flat sand-yellow (#b39362) with grass patches; now the base is grass with
     // tone variation, worn dirt where the flock actually walks, and short blades. No yellow plate anywhere.
-    c.fillStyle='#6f9438'; c.fillRect(0,0,cw,ch);
-    for(var g2=0;g2<320;g2++){ c.globalAlpha=0.10+hash(g2)*0.20; c.fillStyle=['#5f8430','#7ea63c','#688c34','#87ae46','#57792c'][g2%5]; c.beginPath(); c.ellipse(hash(g2*2.1)*cw,hash(g2*4.9)*ch,24+hash(g2)*80,16+hash(g2*3)*52,hash(g2)*3,0,6.283); c.fill(); }
+    c.fillStyle='#77894a'; c.fillRect(0,0,cw,ch);
+    for(var g2=0;g2<320;g2++){ c.globalAlpha=0.10+hash(g2)*0.20; c.fillStyle=['#6b7c42','#849650','#728648','#8b9a58','#647540'][g2%5]; c.beginPath(); c.ellipse(hash(g2*2.1)*cw,hash(g2*4.9)*ch,24+hash(g2)*80,16+hash(g2*3)*52,hash(g2)*3,0,6.283); c.fill(); }
     c.globalAlpha=1;
-    for(var bl=0;bl<2600;bl++){ var bx3=hash(bl*1.3)*cw, by3=hash(bl*2.9)*ch; c.globalAlpha=0.16+hash(bl*3.7)*0.22; c.fillStyle=['#7ea63c','#5f8430','#8fb446','#4f7028'][bl%4]; c.fillRect(bx3,by3,1.5,3+hash(bl*5.1)*4); }
+    for(var bl=0;bl<2600;bl++){ var bx3=hash(bl*1.3)*cw, by3=hash(bl*2.9)*ch; c.globalAlpha=0.16+hash(bl*3.7)*0.22; c.fillStyle=['#849650','#6b7c42','#93a25c','#5e6e3a'][bl%4]; c.fillRect(bx3,by3,1.5,3+hash(bl*5.1)*4); }
     c.globalAlpha=1;
     var dirtC=['#a8865a','#9a7a4c','#b39362','#8a6d44'];
     function worn(cx,cz,rx,rz,n){ for(var d=0;d<n;d++){ var a=hash(d*3.1+cx*1.7)*6.283, rr=Math.sqrt(hash(d*5.7+cz*2.3)); c.globalAlpha=0.18+hash(d*7.3)*0.26; c.fillStyle=dirtC[d%4]; c.beginPath(); c.ellipse(U(cx)+Math.cos(a)*rr*rx*cw/W,V(cz)+Math.sin(a)*rr*rz*ch/D,5+hash(d)*13,4+hash(d*2)*10,hash(d)*3,0,6.283); c.fill(); } }

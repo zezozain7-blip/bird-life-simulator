@@ -2,17 +2,19 @@
 // If a tile file is missing or fails to load, materials keep their flat fallback colors.
 // Surfaces get world-scale planar UVs so texel density is consistent across object sizes.
 (function(){
+  // tile: world meters per repeat (DESIGN CHOICE). ro/me: roughness/metalness (all matte except the tank's painted steel).
+  // tint: material color when the map is loaded (palette fit). rvFix: forced vertical repeat for keepUV (curved) meshes.
   var MANIFEST={
-    wood:    {file:'assets/tex/wood_planks.png', tile:0.55, fb:'#b98a52'},
-    darkwood:{file:'assets/tex/dark_wood.png',   tile:0.55, fb:'#6a4a2c'},
-    roof:    {file:'assets/tex/roof_tiles.png',  tile:0.75, fb:'#c9753f'},
-    brick:   {file:'assets/tex/plaster_wall.png',tile:1.10, fb:'#e3cfa8'},
-    stone:   {file:'assets/tex/stone.png',       tile:0.90, fb:'#b9a07a'},
-    dirt:    {file:'assets/tex/dirt.png',        tile:1.20, fb:'#a98a58'},
-    grass:   {file:'assets/tex/grass.png',       tile:1.10, fb:'#6f9438'},
-    burlap:  {file:'assets/tex/burlap.png',      tile:0.35, fb:'#d8c69c'},
-    metal:   {file:'assets/tex/corrugated.png',  tile:0.70, fb:'#202629'},
-    straw:   {file:'assets/tex/straw.png',       tile:0.45, fb:'#e6bd48'}
+    wood:    {file:'assets/tex/wood_planks.jpg', tile:0.55, fb:'#b98a52'},
+    darkwood:{file:'assets/tex/dark_wood.jpg',   tile:0.55, fb:'#6a4a2c'},
+    roof:    {file:'assets/tex/roof_tiles.jpg',  tile:0.75, fb:'#c9753f'},
+    brick:   {file:'assets/tex/plaster_wall.jpg',tile:1.10, fb:'#e3cfa8'},
+    stone:   {file:'assets/tex/stone.jpg',       tile:0.90, fb:'#b9a07a', tint:'#c8b294'},
+    dirt:    {file:'assets/tex/dirt.jpg',        tile:1.60, fb:'#a98a58'},
+    grass:   {file:'assets/tex/grass.jpg',       tile:1.80, fb:'#6f9438', tint:'#93896b'},
+    burlap:  {file:'assets/tex/burlap.jpg',      tile:0.30, fb:'#d8c69c'},
+    metal:   {file:'assets/tex/corrugated.jpg',  tile:0.70, fb:'#202629', ro:0.55, me:0.30, rvFix:1},
+    straw:   {file:'assets/tex/straw.jpg',       tile:0.45, fb:'#e6bd48'}
   };
   // exact material color -> [texture key, keep original UVs (curved mesh: cylinder/sphere)]
   var COLORMAP={
@@ -31,7 +33,7 @@
   };
   var loader=new THREE.TextureLoader(), READY={}, WAIT={};
   function reg(key,m,ru,rv){ var w={m:m,ru:ru,rv:rv}; (WAIT[key]=WAIT[key]||[]).push(w); applyTex(key,w); }
-  function applyTex(key,w){ var t0=READY[key]; if(!t0) return; var t=t0; if(w.ru){ t=t0.clone(); t.repeat.set(w.ru,w.rv); t.needsUpdate=true; } w.m.map=t; w.m.color.set('#ffffff'); w.m.needsUpdate=true; }
+  function applyTex(key,w){ var t0=READY[key]; if(!t0) return; var t=t0; if(w.ru){ t=t0.clone(); t.repeat.set(w.ru,w.rv); t.needsUpdate=true; } w.m.map=t; w.m.color.set(MANIFEST[key].tint||'#ffffff'); w.m.needsUpdate=true; }
   Object.keys(MANIFEST).forEach(function(key){
     loader.load(MANIFEST[key].file,
       function(t){ t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=4; READY[key]=t; (WAIT[key]||[]).forEach(function(w){ applyTex(key,w); }); },
@@ -41,7 +43,7 @@
   var SHARED={};
   function mat(key,fb){
     if(SHARED[key]) return SHARED[key];
-    var m=new THREE.MeshLambertMaterial({color:fb||MANIFEST[key].fb});
+    var e=MANIFEST[key]; var m=new THREE.MeshStandardMaterial({color:fb||e.fb,roughness:(e.ro!==undefined?e.ro:0.9),metalness:(e.me||0)});
     m.userData.tex=key; SHARED[key]=m; reg(key,m); return m;
   }
   var V=new THREE.Vector3(), NM=new THREE.Matrix3();
@@ -61,7 +63,7 @@
     }
     if(keepUV){
       var dx=maxx-minx, dy=maxy-miny, dz=maxz-minz;
-      return {ru:Math.max(1,Math.round(Math.PI*Math.max(dx,dz)/tile)), rv:Math.max(1,Math.round(Math.max(dy,0.2)/tile))};
+      return {ru:Math.max(1,Math.round(Math.PI*Math.max(dx,dz)/tile)), rv:(MANIFEST[key].rvFix||Math.max(1,Math.round(Math.max(dy,0.2)/tile)))};
     }
     var uv=new Float32Array(P.count*2);
     for(var j=0;j<P.count;j++){
