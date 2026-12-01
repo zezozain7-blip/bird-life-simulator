@@ -280,20 +280,22 @@
   function buildProps(){
     dyn=new THREE.Group(); scene.add(dyn);
     for(var i=0;i<4;i++){ var f=new THREE.Group();
-      var bowl=cyl(0.42,0.2,'#c8683c',0,0.1,0,f); var rim=cyl(0.46,0.05,'#e8955f',0,0.21,0,f); cyl(0.36,0.03,'#4a2e1c',0,0.2,0,f,false);
-      for(var k=0;k<3;k++) cyl(0.43+k*0.0,0.015,'#a8502c',0,0.06+k*0.05,0,f,false);
-      var gr=sph(1,1,1,'#e8b83a',0,0.2,0,f,false); gr.scale.set(0.33,0.02,0.33); var gr2=sph(1,1,1,'#f4d268',0,0.2,0,f,false); gr2.scale.set(0.2,0.02,0.2);
-      cyl(0.5,0.04,'#7a3e20',0,0.02,0,f,false); cyl(0.465,0.05,'#f2b77e',0,0.245,0,f,false);
-      for(var bk=0;bk<8;bk++){ var ba=bk/8*6.2832; box(0.07,0.06,0.07,'#f6e2c4',Math.cos(ba)*0.38,0.15,Math.sin(ba)*0.38,f,false).rotation.y=-ba; }
-      for(var sd=0;sd<7;sd++){ var sa=sd*2.4; sph(0.035,0.02,0.035,'#c98a1c',Math.cos(sa)*(0.05+sd*0.035),0.225,Math.sin(sa)*(0.05+sd*0.035),f,false); }
+      // stylized wooden trough on legs, with a plank rim, dark inside, scattered seed
+      var bowl=box(0.95,0.22,0.55,'#a8743c',0,0.24,0,f); var rim=box(1.03,0.06,0.62,'#c9904f',0,0.37,0,f);
+      box(0.82,0.03,0.42,'#4a2e1c',0,0.35,0,f,false);
+      [[-0.4,-0.2],[0.4,-0.2],[-0.4,0.2],[0.4,0.2]].forEach(function(q){ box(0.1,0.2,0.1,'#7a4e26',q[0],0.1,q[1],f,false); });
+      box(0.12,0.2,0.57,'#8a5a30',-0.5,0.24,0,f,false); box(0.12,0.2,0.57,'#8a5a30',0.5,0.24,0,f,false); box(0.9,0.02,0.02,'#5a3a1c',0,0.3,0.28,f,false); box(0.9,0.02,0.02,'#d9a469',0,0.4,0.31,f,false);
+      var gr=sph(1,1,1,'#e8b83a',0,0.35,0,f,false); gr.scale.set(0.36,0.02,0.2); var gr2=sph(1,1,1,'#f4d268',0,0.35,0,f,false); gr2.scale.set(0.22,0.02,0.12);
+      for(var sd=0;sd<9;sd++){ var sa=sd*2.4; sph(0.03,0.015,0.03,'#d9a43a',Math.cos(sa)*(0.45+sd*0.04),0.012,Math.sin(sa)*(0.3+sd*0.03),f,false); }
       var gg=mkGauge(); gg.position.set(0,1.0,0); f.add(gg);
       f.userData={bowl:bowl,rim:rim,grain:gr,grain2:gr2,gauge:gg,pick:'feeder'}; dyn.add(f); feedG.push(f); [bowl,gr,gr2,rim,gg].forEach(function(m){ m.userData.pick='feeder'; }); }
     for(var j=0;j<4;j++){ var w=new THREE.Group();
-      var tray=cyl(0.4,0.08,'#8fa0b4',0,0.04,0,w); var wat=cyl(0.33,0.03,'#58b4e8',0,0.09,0,w,false);
-      var bt=new THREE.Mesh(GC(),mat('#cfeaf8',{transparent:true,opacity:0.45,depthWrite:false})); bt.scale.set(0.22,0.8,0.22); put(bt,0,0.55,0,w,false);
-      var lvl=cyl(0.19,1,'#3aa6e8',0,0.3,0,w,false); var capm=cyl(0.25,0.1,'#e8c46a',0,1.0,0,w); var nk=cyl(0.1,0.12,'#8fa0b4',0,0.12,0.0,w,false);
-      cyl(0.46,0.05,'#6b7a8c',0,0.02,0,w,false); cyl(0.29,0.04,'#b7c4d4',0,1.08,0,w,false); box(0.07,0.1,0.07,'#d8a83a',0,1.17,0,w,false);
-      [-1,1].forEach(function(sx){ box(0.03,0.62,0.03,'#6b7a8c',sx*0.25,0.5,0,w,false); });
+      // stylized clay basin on a wooden stand, with a jug-style level column
+      var tray=cyl(0.42,0.16,'#b5603c',0,0.08,0,w); box(0.001,0.001,0.001,'#000',0,0,0,w,false); cyl(0.465,0.05,'#d07a4c',0,0.17,0,w); cyl(0.4,0.14,'#8a4a2c',0,0.04,0,w,false);
+      var wat=cyl(0.35,0.03,'#58b4e8',0,0.185,0,w,false);
+      var bt=new THREE.Mesh(GC(),mat('#e0efe8',{transparent:true,opacity:0.4,depthWrite:false})); bt.scale.set(0.22,0.8,0.22); put(bt,0,0.6,0,w,false);
+      var lvl=cyl(0.19,1,'#3aa6e8',0,0.3,0,w,false); var capm=cyl(0.25,0.1,'#8a5a30',0,1.04,0,w); cyl(0.3,0.04,'#b9824a',0,1.1,0,w,false);
+      [-1,1].forEach(function(sx){ box(0.06,0.8,0.06,'#8a5a30',sx*0.27,0.5,0,w,false); box(0.06,0.06,0.5,'#6a4426',sx*0.27,0.08,0,w,false); }); box(0.62,0.05,0.07,'#b9824a',0,0.88,0,w,false);
       var gg=mkGauge(); gg.position.set(0,1.45,0); w.add(gg);
       w.userData={water:wat,lvl:lvl,gauge:gg}; [tray,wat,bt,lvl,capm,gg].forEach(function(m){ m.userData.pick='water'; }); dyn.add(w); waterG.push(w); }
     for(var p=0;p<4;p++){ var pg=new THREE.Group(); cyl(0.06,0.95,'#8a5a30',0,0.475,0,pg); box(0.9,0.07,0.12,'#b9824a',0,0.95,0,pg); cyl(0.2,0.04,'#6a4426',0,0.02,0,pg); cyl(0.075,0.05,'#6a4426',0,0.7,0,pg,false); box(0.1,0.1,0.15,'#8a5a30',-0.46,0.95,0,pg,false); box(0.1,0.1,0.15,'#8a5a30',0.46,0.95,0,pg,false); box(0.8,0.02,0.1,'#d9a469',0,0.99,0,pg,false); dyn.add(pg); perchG.push(pg); }

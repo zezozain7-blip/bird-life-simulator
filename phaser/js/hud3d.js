@@ -1,7 +1,7 @@
 /* 3D-only HUD regroup: bottom nav is the only navigation; duplicates hidden; extra tools live inside "More" */
 (function(){ if(!window.BLS_3D&&!document.getElementById('b-build')) return;
   var st=document.createElement('style');
-  st.textContent='#b-build,#hubb,#cityview-btn,#set3d-btn,#sheet-x:not(.show){display:none!important}';
+  st.textContent='#b-build,#hubb,#cityview-btn,#set3d-btn{display:none!important}';
   document.head.appendChild(st);
   // settings gear: find the unnamed floating gear button and tag it
   function tag(){ Array.prototype.forEach.call(document.querySelectorAll('body > button'),function(b){ if(!b.id&&/⚙/.test(b.textContent||'')){ b.id='set3d-btn'; } }); }
