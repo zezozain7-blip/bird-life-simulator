@@ -5,7 +5,7 @@
   function tx(a,e){ return ar()?a:e; }
   function $(i){ return document.getElementById(i); }
   // tidy starting layout for the 3D build only (zones: feeding right, water left, perches in the middle strip); a saved layout overrides it
-  (function(){ var L=BLS.LAYOUT; L.feeder.x=9.8; L.feeder.y=5.4; L.water.x=4.6; L.water.y=6.9; L.feederSlots=[{x:9.8,y:6.9},{x:8.3,y:5.4},{x:8.3,y:6.9}]; L.waterSlots=[{x:4.6,y:5.4},{x:4.6,y:8.4},{x:6.0,y:6.9}]; L.perchSpots=[[7.2,4.4],[7.2,7.0],[5.2,9.6],[4.2,4.3]]; })();
+  (function(){ var L=BLS.LAYOUT; function P(x,y){ return {x:x,y:y}; } L.feeder.x=9.8; L.feeder.y=5.4; L.water.x=4.6; L.water.y=6.9; L.feederSlots=[P(9.8,7.4),P(7.4,5.4),P(7.4,7.4)]; L.waterSlots=[P(4.6,5.4),P(4.6,8.4),P(6.0,6.9)]; L.perchSpots=[[7.2,4.4],[7.2,7.0],[5.2,9.6],[4.2,4.3]]; })();
   var DEF={f:[L.feeder.x,L.feeder.y], w:[L.water.x,L.water.y], p:L.perchSpots.map(function(s){ return [s[0],s[1]]; })};
   var E={on:false,sel:null,drag:null};
   // ---- targets: main feeder/drinker (layout), bought extra units (stored on the unit), owned perches (layout slots)
@@ -133,7 +133,7 @@
 
   // ---- auto-arrange: puts everything back into a tidy layout by zones (feeding right, water left, perches in the middle strip,
   // environment props at their home spots along the edges, shop decor in the free lounge area, towers along the right edge).
-  var ZONE={ f:[[9.8,5.4],[9.8,6.9],[8.3,5.4],[8.3,6.9]], w:[[4.6,6.9],[4.6,5.4],[4.6,8.4],[6.0,6.9]], p:[[7.2,4.4],[7.2,7.0],[5.2,9.6],[4.2,4.3]] };
+  var ZONE={ f:[[9.8,5.4],[9.8,7.4],[7.4,5.4],[7.4,7.4]], w:[[4.6,6.9],[4.6,5.4],[4.6,8.4],[6.0,6.9]], p:[[7.2,4.4],[7.2,7.0],[5.2,9.6],[4.2,4.3]] };
   function nearestOk(id,px,py){ for(var rr=0;rr<=8;rr+=0.5){ var best=null,bd=1e9; for(var dx=-rr;dx<=rr;dx+=0.5) for(var dy=-rr;dy<=rr;dy+=0.5){ if(Math.max(Math.abs(dx),Math.abs(dy))<rr-0.01) continue; var x=px+dx,y=py+dy; if(!okSpot(x,y,id)) continue; var d=dx*dx+dy*dy; if(d<bd){ bd=d; best=[x,y]; } } if(best) return best; } return null; }
   function autoArrange(){
     var G=Sim.G; undo.push(snap()); delete G.mv; (BLS.Scene.statics||[]).forEach(function(q){ q.x=q.ox; q.y=q.oy; });

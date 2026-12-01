@@ -12,14 +12,18 @@
     var cw=1024, ch=720, cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; var c=cv.getContext('2d');
     function U(x){ return px(x)*cw; } function V(z){ return pz(z)*ch; }
     // farm yard ground: packed earth with grass patches, wheel ruts, straw and pebbles (no paving)
-    c.fillStyle='#b39362'; c.fillRect(0,0,cw,ch);
-    for(var g2=0;g2<260;g2++){ c.globalAlpha=0.1+hash(g2)*0.18; c.fillStyle=['#9a7a4c','#c4a877','#a8865a','#8a6d44'][g2%4]; c.beginPath(); c.ellipse(hash(g2*2.1)*cw,hash(g2*4.9)*ch,20+hash(g2)*70,14+hash(g2*3)*46,hash(g2)*3,0,6.283); c.fill(); }
+    // m46: grass ground. It used to be flat sand-yellow (#b39362) with grass patches; now the base is grass with
+    // tone variation, worn dirt where the flock actually walks, and short blades. No yellow plate anywhere.
+    c.fillStyle='#6f9438'; c.fillRect(0,0,cw,ch);
+    for(var g2=0;g2<320;g2++){ c.globalAlpha=0.10+hash(g2)*0.20; c.fillStyle=['#5f8430','#7ea63c','#688c34','#87ae46','#57792c'][g2%5]; c.beginPath(); c.ellipse(hash(g2*2.1)*cw,hash(g2*4.9)*ch,24+hash(g2)*80,16+hash(g2*3)*52,hash(g2)*3,0,6.283); c.fill(); }
     c.globalAlpha=1;
-    for(var gp=0;gp<120;gp++){ var gx2=hash(gp*3.7)*cw, gy2=hash(gp*5.3)*ch; var edge=Math.min(gx2,cw-gx2,gy2,ch-gy2)/(cw*0.18); c.globalAlpha=0.35+0.5*Math.max(0,1-edge); c.fillStyle=['#7ea63c','#6b9330','#8fb446'][gp%3]; c.beginPath(); c.ellipse(gx2,gy2,12+hash(gp)*46,8+hash(gp*2)*28,hash(gp)*3,0,6.283); c.fill(); }
+    for(var bl=0;bl<2600;bl++){ var bx3=hash(bl*1.3)*cw, by3=hash(bl*2.9)*ch; c.globalAlpha=0.16+hash(bl*3.7)*0.22; c.fillStyle=['#7ea63c','#5f8430','#8fb446','#4f7028'][bl%4]; c.fillRect(bx3,by3,1.5,3+hash(bl*5.1)*4); }
     c.globalAlpha=1;
-    for(var rt=0;rt<3;rt++){ var rx0=U(3.4+rt*4.1); c.strokeStyle='rgba(120,92,56,.55)'; c.lineWidth=9; c.beginPath(); c.moveTo(rx0,0); c.bezierCurveTo(rx0+30,ch*0.33,rx0-30,ch*0.66,rx0+10,ch); c.stroke();
-      c.strokeStyle='rgba(210,186,146,.5)'; c.lineWidth=3; c.stroke(); }
-    for(var sp=0;sp<2200;sp++){ var sx2=hash(sp*1.7)*cw, sy2=hash(sp*3.9)*ch; c.globalAlpha=0.25+hash(sp)*0.35; c.fillStyle=['#8a6a42','#d8c39a','#b9a074','#6f5734'][sp%4]; c.fillRect(sx2,sy2,2+hash(sp)*5,1+hash(sp*2)*3); }
+    var dirtC=['#a8865a','#9a7a4c','#b39362','#8a6d44'];
+    function worn(cx,cz,rx,rz,n){ for(var d=0;d<n;d++){ var a=hash(d*3.1+cx*1.7)*6.283, rr=Math.sqrt(hash(d*5.7+cz*2.3)); c.globalAlpha=0.30+hash(d*7.3)*0.34; c.fillStyle=dirtC[d%4]; c.beginPath(); c.ellipse(U(cx)+Math.cos(a)*rr*rx*cw/W,V(cz)+Math.sin(a)*rr*rz*ch/D,12+hash(d)*30,9+hash(d*2)*20,hash(d)*3,0,6.283); c.fill(); } }
+    worn(9.6,6.4,2.6,2.2,110); worn(5.0,6.9,2.0,1.8,90); worn(3.3,2.6,1.8,1.0,60); worn(8.0,12.4,4.2,1.2,55);
+    c.globalAlpha=1;
+    for(var sp=0;sp<900;sp++){ var sx2=hash(sp*1.7)*cw, sy2=hash(sp*3.9)*ch; c.globalAlpha=0.18+hash(sp)*0.22; c.fillStyle=['#8a6a42','#d8c39a','#b9a074'][sp%3]; c.fillRect(sx2,sy2,2+hash(sp)*5,1+hash(sp*2)*3); }
     for(var pb=0;pb<160;pb++){ c.globalAlpha=0.5; c.fillStyle=pb%2?'#b9ad98':'#9a8e78'; c.beginPath(); c.ellipse(hash(pb*6.1)*cw,hash(pb*8.3)*ch,2+hash(pb)*4,1.5+hash(pb*2)*3,0,0,6.283); c.fill(); }
     c.globalAlpha=1;
     function rr(x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
@@ -118,7 +122,39 @@
     c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=0.5*k; c.stroke();
     var t2=new THREE.CanvasTexture(cv); t2.anisotropy=4; t2.wrapS=t2.wrapT=THREE.ClampToEdgeWrapping; return t2;
   }
-  function village(H){
+  // m46: the fence, the yard floor, the hedge and the path stay at true scale in the real yard area;
+  // they are NOT part of the far-scenery group that gets scaled up.
+  function villageNear(H){
+    var box=H.box, cyl=H.cyl, cone=H.cone, sph=H.sph;
+    var ico=new THREE.IcosahedronGeometry(1,0), cyl6=new THREE.CylinderGeometry(1,1,1,6);
+    function blob(rx,ry,rz,col,x,y,z){ var m=sph(rx,ry,rz,col,x,y,z); m.geometry=ico; return m; }
+    function trunk(r,h,col,x,y,z){ var m=cyl(r,h,col,x,y,z); m.geometry=cyl6; return m; }
+    // wooden fence around the farm yard: posts + two rails, gate opening at the front
+    var FY=0, FH=3.0;
+    function post(x,z){ box(0.26,FH,0.26,'#a87a44',x,FH/2,z); box(0.34,0.09,0.34,'#8a5f30',x,FH+0.02,z); }
+    function rail(x1,z1,x2,z2,y){ var dx=x2-x1,dz=z2-z1,len=Math.sqrt(dx*dx+dz*dz); var m=box(len,0.22,0.13,'#b98a52',(x1+x2)/2,y,(z1+z2)/2); m.rotation.y=-Math.atan2(dz,dx); return m; }
+    function run(x1,z1,x2,z2){ var dx=x2-x1,dz=z2-z1,len=Math.sqrt(dx*dx+dz*dz),n=Math.max(1,Math.round(len/5.5)); for(var i=0;i<=n;i++){ post(x1+dx*i/n,z1+dz*i/n); } rail(x1,z1,x2,z2,FH*0.66); rail(x1,z1,x2,z2,FH*0.30); }
+    run(-4.5,-2.5,20.5,-2.5);
+    run(-4.5,-2.5,-4.5,15.5); run(20.5,-2.5,20.5,15.5);
+    run(-4.5,15.5,6.5,15.5); run(9.5,15.5,20.5,15.5);
+    // bigger packed-earth yard under the wider fence
+    box(25.4,0.05,18.4,'#6f9438',8,-0.06,6.5);
+    box(0.3,3.2,0.3,'#8a5f30',6.5,1.6,15.5); box(0.3,3.2,0.3,'#8a5f30',9.5,1.6,15.5);
+    // hedge and near trees just past the fence (visible from the normal camera)
+    var hcol=['#3f7a24','#4f8f2c','#356a1e'];
+    function hedge(x,z,w,d){ for(var q=0;q<Math.round(w*d/6);q++){ var hx2=x+(hash(q*3.1)-0.5)*w, hz2=z+(hash(q*5.7)-0.5)*d; blob(0.8+hash(q)*0.4,0.62+hash(q*2)*0.3,0.75+hash(q*3)*0.35,hcol[q%3],hx2,0.55,hz2); } }
+    hedge(8,-6,26,1.0); hedge(-8,6.5,1.0,19); hedge(24,6.5,1.0,19);
+    
+    for(var nt=0;nt<10;nt++){ var nx=[-9.5,25.5,-8.5,24.5,-9.0,25.0][nt%6]+(hash(nt*7)-0.5)*1.2, nz=[-8.6,-8.6,27.4,27.4,12.2,12.4][nt%6]+(hash(nt*3)-0.5)*1.2;
+      var s2=2.6+hash(nt*5)*1.2; trunk(0.4,4.5,'#6b4a2e',nx,2.25,nz); blob(s2,s2*0.9,s2,'#4f9a44',nx,4.5+s2*0.7,nz); blob(s2*0.7,s2*0.6,s2*0.7,'#3f8a3a',nx+s2*0.5,4.5+s2*1.1,nz+s2*0.2); }
+    // dirt path out of the gate plus grass tufts along the outside of the fence
+    box(8,0.04,6,'#a98a58',8,-0.02,18.0); box(7,0.04,10,'#9e8050',8,-0.02,23.0);
+    for(var gt=0;gt<70;gt++){ var ga=hash(gt*4.1)*6.283, gr=0; var gx2,gz2;
+      if(gt%2){ gx2=8+(hash(gt*2.3)-0.5)*25; gz2=(hash(gt)>0.5?-3.9:16.9)+(hash(gt*3)-0.5)*0.8; } else { gx2=(hash(gt)>0.5?-5.5:21.5)+(hash(gt*5)-0.5)*0.8; gz2=6.5+(hash(gt*7)-0.5)*18; }
+      var gs=0.8+hash(gt)*0.6; box(0.12*gs,0.85*gs,0.12*gs,'#4b6a24',gx2,0.42*gs,gz2); box(0.10*gs,0.7*gs,0.10*gs,'#5f7a2e',gx2+0.14,0.35*gs,gz2+0.09); }
+  }
+
+  function villageFar(H){
     var box=H.box, cyl=H.cyl, cone=H.cone, sph=H.sph;
     var ico=new THREE.IcosahedronGeometry(1,0), cone4=new THREE.ConeGeometry(1,1,4), cyl6=new THREE.CylinderGeometry(1,1,1,6);
     function c4(r,h,col,x,y,z,ry){ var m=cone(r,h,col,x,y,z); m.geometry=cone4; m.rotation.y=ry||0.785; return m; }
@@ -127,17 +163,6 @@
     // ground plane with painted fields
     var gm=new THREE.Mesh(new THREE.PlaneGeometry(GS,GS),new THREE.MeshLambertMaterial({map:paintFields(),color:'#ffffff'})); gm.rotation.x=-Math.PI/2; gm.position.set(GCX,GY-0.03,GCZ); gm.receiveShadow=true; H.world.add(gm); BLS_FARM_API.ground2=gm;
 
-    // wooden fence around the farm yard: posts + two rails, gate opening at the front
-    var FY=0, FH=1.05;
-    function post(x,z){ box(0.14,FH,0.14,'#a87a44',x,FH/2,z); box(0.18,0.06,0.18,'#8a5f30',x,FH+0.02,z); }
-    function rail(x1,z1,x2,z2,y){ var dx=x2-x1,dz=z2-z1,len=Math.sqrt(dx*dx+dz*dz); var m=box(len,0.09,0.06,'#b98a52',(x1+x2)/2,y,(z1+z2)/2); m.rotation.y=-Math.atan2(dz,dx); return m; }
-    function run(x1,z1,x2,z2){ var dx=x2-x1,dz=z2-z1,len=Math.sqrt(dx*dx+dz*dz),n=Math.max(1,Math.round(len/1.7)); for(var i=0;i<=n;i++){ post(x1+dx*i/n,z1+dz*i/n); } rail(x1,z1,x2,z2,FH*0.62); rail(x1,z1,x2,z2,FH*0.28); }
-    run(-4.5,-2.5,20.5,-2.5);
-    run(-4.5,-2.5,-4.5,15.5); run(20.5,-2.5,20.5,15.5);
-    run(-4.5,15.5,6.5,15.5); run(9.5,15.5,20.5,15.5);
-    // bigger packed-earth yard under the wider fence
-    box(25.4,0.05,18.4,'#b39362',8,-0.015,6.5);
-    box(0.2,1.2,0.2,'#8a5f30',6.5,0.6,15.5); box(0.2,1.2,0.2,'#8a5f30',9.5,0.6,15.5);
     // village houses around, low rise, flat roofs and hip roofs, along the road grid
     var HC=['#e3cfa8','#d9b98a','#ead9b8','#cfae7a','#e8c9a0','#d7bf98'], RC=['#b5543a','#c4694a','#a4482f'];
     var placed=0;
@@ -163,20 +188,8 @@
     var hillC=['#6f9a3e','#7aa646','#648f38','#86ae50'];
     for(var hi=0;hi<9;hi++){ var ha=hi/9*6.283+0.3, hr=52+hash(hi)*34, hx=GCX+Math.cos(ha)*hr*1.35, hz=GCZ+Math.sin(ha)*hr;
       blob(16+hash(hi)*16,3.2+hash(hi*3)*3.4,12+hash(hi*5)*10,hillC[hi%4],hx,GY-0.6,hz); }
-    // hedge and near trees just past the fence (visible from the normal camera)
-    var hcol=['#3f7a24','#4f8f2c','#356a1e'];
-    function hedge(x,z,w,d){ for(var q=0;q<Math.round(w*d/3.2);q++){ var hx2=x+(hash(q*3.1)-0.5)*w, hz2=z+(hash(q*5.7)-0.5)*d; blob(0.42+hash(q)*0.22,0.34+hash(q*2)*0.18,0.4+hash(q*3)*0.2,hcol[q%3],hx2,0.3,hz2); } }
-    hedge(8,-6,26,1.0); hedge(-8,6.5,1.0,19); hedge(24,6.5,1.0,19);
-    
-    for(var nt=0;nt<10;nt++){ var nx=[-9.5,25.5,-8.5,24.5,-9.0,25.0][nt%6]+(hash(nt*7)-0.5)*1.2, nz=[-8.6,-8.6,27.4,27.4,12.2,12.4][nt%6]+(hash(nt*3)-0.5)*1.2;
-      var s2=1.1+hash(nt*5)*0.5; trunk(0.24,1.8,'#6b4a2e',nx,0.9,nz); blob(s2,s2*0.9,s2,'#4f9a44',nx,1.8+s2*0.7,nz); blob(s2*0.7,s2*0.6,s2*0.7,'#3f8a3a',nx+s2*0.5,1.8+s2*1.1,nz+s2*0.2); }
-    // dirt path out of the gate plus grass tufts along the outside of the fence
-    box(3.4,0.04,3.0,'#b99a66',8,-0.02,17.0); box(3.0,0.04,6.0,'#ad8f5c',8,-0.02,21.0);
-    for(var gt=0;gt<70;gt++){ var ga=hash(gt*4.1)*6.283, gr=0; var gx2,gz2;
-      if(gt%2){ gx2=8+(hash(gt*2.3)-0.5)*25; gz2=(hash(gt)>0.5?-3.9:16.9)+(hash(gt*3)-0.5)*0.8; } else { gx2=(hash(gt)>0.5?-5.5:21.5)+(hash(gt*5)-0.5)*0.8; gz2=6.5+(hash(gt*7)-0.5)*18; }
-      var gs=0.8+hash(gt)*0.6; box(0.05*gs,0.34*gs,0.05*gs,'#4b6a24',gx2,0.17*gs,gz2); box(0.04*gs,0.28*gs,0.04*gs,'#5f7a2e',gx2+0.07,0.14*gs,gz2+0.05); }
     // field props: haystacks and a few scarecrows far out
     for(var hn=0;hn<24;hn++){ var hx=GCX+(hash(hn*3.7)-0.5)*130, hz=GCZ+(hash(hn*5.9)-0.5)*130; if(Math.abs(hx-GCX)<22&&Math.abs(hz-GCZ)<19) continue; c4(1.1,1.6,'#d8b94a',hx,GY+0.8,hz,0); box(0.9,0.5,0.9,'#c4a23a',hx+2,GY+0.25,hz+0.5); }
   }
-  window.BLS_FARM_API={ground:ground,beds:BEDS,yard:YARD,village:village,crops:crops};
+  window.BLS_FARM_API={ground:ground,beds:BEDS,yard:YARD,village:villageFar,villageNear:villageNear,crops:crops};
 })();
