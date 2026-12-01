@@ -101,6 +101,15 @@
     lantern=box(0.14,0.22,0.14,new THREE.MeshBasicMaterial({color:'#ffd27a'}),5.9,1.6,2.1,world,false); box(0.18,0.04,0.18,'#4a2e1c',5.9,1.74,2.1); box(0.04,0.4,0.04,'#4a2e1c',5.9,1.95,2.1);
     // vine on the roof edge
     for(var v=0;v<10;v++){ sph(0.2+rnd()*0.12,0.14,0.18,v%2?'#34b83a':'#46d04e',0.7+v*0.45,2.68,3.0+rnd()*0.1,world,false); }
+    // m52: loft detail pass (reference image): corrugated roof ridges, entry holes + perch dowels on the doors, side ramp, stone base, side window
+    for(var cr=0;cr<9;cr++) box(5.7,0.045,0.09,wdD,3.3,2.615,0.55+cr*0.3,world,false);
+    for(var n2=0;n2<8;n2++){ var c2=n2%4, r2=(n2/4)|0, cx2=NX[c2], fy2=NEST_Y[r2];
+      var hl=cyl(0.09,0.03,dk,cx2,fy2+0.42,2.615,world,false); hl.rotation.x=1.5708;
+      box(0.5,0.035,0.035,wdD,cx2,fy2+0.02,2.72,world,false); }
+    box(0.55,0.05,1.5,wdD,5.35,0.45,3.35,world,false).rotation.x=-0.55;
+    for(var rs2=0;rs2<4;rs2++) box(0.5,0.03,0.03,wdD,5.35,0.22+rs2*0.17,3.62-rs2*0.17,world,false).rotation.x=-0.55;
+    for(var sb2=0;sb2<8;sb2++) box(0.55,0.22,0.12,sb2%2?'#b9a07a':'#a8906a',1.05+sb2*0.6,0.12,2.63,world,false);
+    box(0.05,0.62,0.62,dk,5.68,1.45,1.5,world,false); box(0.04,0.5,0.5,'#7ec8e3',5.71,1.45,1.5,world,false);
     world=_lw; _lw.add(loftG);
     if(window.BLS_FARM){ OBST_LOFT.push(ob(1.75,1.9,1.25), ob(1.75,4.6,1.25)); STAT.push({k:'loft',ar:'الغية',ox:2.2,oy:3.325,x:2.2,y:3.325,r:2.0,h:2.9,g:loftG}); }  // m51: movable loft + following collision
     // water tank (grey drum on a stand) + planters, as in the 2D yard
