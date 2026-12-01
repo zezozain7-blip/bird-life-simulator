@@ -133,7 +133,9 @@
     var FY=0, FH=3.0;
     function post(x,z){ box(0.26,FH,0.26,'#a87a44',x,FH/2,z); box(0.34,0.09,0.34,'#8a5f30',x,FH+0.02,z); }
     function rail(x1,z1,x2,z2,y){ var dx=x2-x1,dz=z2-z1,len=Math.sqrt(dx*dx+dz*dz); var m=box(len,0.22,0.13,'#b98a52',(x1+x2)/2,y,(z1+z2)/2); m.rotation.y=-Math.atan2(dz,dx); return m; }
-    function run(x1,z1,x2,z2){ var dx=x2-x1,dz=z2-z1,len=Math.sqrt(dx*dx+dz*dz),n=Math.max(1,Math.round(len/5.5)); for(var i=0;i<=n;i++){ post(x1+dx*i/n,z1+dz*i/n); } rail(x1,z1,x2,z2,FH*0.66); rail(x1,z1,x2,z2,FH*0.30); }
+    function run(x1,z1,x2,z2){ var dx=x2-x1,dz=z2-z1,len=Math.sqrt(dx*dx+dz*dz),n=Math.max(1,Math.round(len/5.5)); for(var i=0;i<=n;i++){ post(x1+dx*i/n,z1+dz*i/n); } rail(x1,z1,x2,z2,FH*0.66); rail(x1,z1,x2,z2,FH*0.30); rail(x1,z1,x2,z2,FH*0.48);
+      // m56: vertical pickets between the rails (visual only - the fence line, walkable bounds and gate opening are unchanged)
+      var np=Math.max(2,Math.round(len/0.9)); for(var p=1;p<np;p++){ var px=x1+dx*p/np, pz=z1+dz*p/np, ph=1.35+(hash(px*3.7+pz*1.3)-0.5)*0.16; var pk=box(0.17,ph,0.05,'#caa06a',px,1.30,pz); pk.rotation.y=-Math.atan2(dz,dx); } }
     run(-4.5,-2.5,20.5,-2.5);
     run(-4.5,-2.5,-4.5,15.5); run(20.5,-2.5,20.5,15.5);
     run(-4.5,15.5,6.5,15.5); run(9.5,15.5,20.5,15.5);
