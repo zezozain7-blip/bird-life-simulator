@@ -1,3 +1,4 @@
+/* 3D build: unified code-drawn icon set (same API: svg, fill, emo). Older shapes stay as fallback for names not in the new set. */
 // Inline SVG icons (no emoji fonts needed, so they never render as empty boxes).
 BLS.Icons = (function(){
   var P = {
@@ -48,9 +49,76 @@ BLS.Icons = (function(){
     pkg:'<path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/>'
   };
   var FILL={birds:'#cfd8e0',fly:'#8fd0f0',bowl:'#f2c14e',sparkle:'#ffc83d',sack:'#d9a468',bolt:'#ffc83d',flagc:'#e0432e',flag:'#e0432e',cross:'#ff6a5a',book:'#8fd0f0',trophy:'#ffc83d',chart:'#8fd06a',pkg:'#d9a468',farm:'#e9772e',birds:'#cfd8e0',egg:'#fff0c8',market:'#ffc83d',manage:'#8fd0f0',coin:'#ffc83d',grain:'#e6c25a',drop:'#58b4e8',tasks:'#fff0c8',tree:'#6fae4a',heart:'#e0432e',star:'#ffc83d',lock:'#cfd8e0',warn:'#ffc83d',check:'#8fd06a',sun:'#ffd45e',moon:'#f6e2b5',box:'#f6e2b5',dot:'#e9772e',build:'#cfd8e0',snow:'#d8f0fb',dusk:'#ffb25e',sound:'#ffc83d',ff:'#ffc83d'};
-  function svg(n,sz){ sz=sz||22; var f=FILL[n]; return '<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="'+(f||'none')+'" stroke="'+(f?'#3b2a1e':'currentColor')+'" stroke-width="'+(f?2.1:2.4)+'" stroke-linecap="round" stroke-linejoin="round">'+(P[n]||'')+'</svg>'; }
+  function svgOld(n,sz){ sz=sz||22; var f=FILL[n]; return '<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="'+(f||'none')+'" stroke="'+(f?'#3b2a1e':'currentColor')+'" stroke-width="'+(f?2.1:2.4)+'" stroke-linecap="round" stroke-linejoin="round">'+(P[n]||'')+'</svg>'; }
+  var P3={
+  bowl:'<path class="f" d="M3.500 11h17a8.500 8.500 0 0 1-17 0z"/><path d="M8 8.200c0-1 .8-1.600 1.600-1.600M12 7.500c.5-1.300 1.600-1.700 2.700-1.100M15.500 8.500c.5-.8 1.300-1.100 2.100-.8M8 21h8"/>',
+  farm:'<path class="f" d="M4 11l8-6.5L20 11v8.5H4z"/><path d="M10 19.5v-5.5h4v5.5M2.5 11.5L12 4l9.5 7.5"/>',
+  birds:'<path class="f" d="M3.5 15.5c3.2 0 5.2-2.4 6-5 .8-2.6 3.4-3.7 6-2.6l3 1.2-2.6 1c0 4.6-3.4 8.4-8.4 8.4H4.5z"/><circle cx="15.4" cy="9.6" r=".7"/><path d="M8 20l-1.5 1.5M12 20l-1.5 1.5"/>',
+  shop:'<path class="f" d="M5 9h14l-1.2 10.5H6.2z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/>',
+  tasks:'<rect class="f" x="5" y="3.5" width="14" height="17.5" rx="2.5"/><path d="M9 3.5h6v3H9zM8.5 12l2 2 3.5-3.8M8.5 17.2h7"/>',
+  more:'<circle class="f" cx="5.5" cy="12" r="1.8"/><circle class="f" cx="12" cy="12" r="1.8"/><circle class="f" cx="18.5" cy="12" r="1.8"/>',
+  feed:'<path class="f" d="M7 9.5c0-2.5 2-4 5-4s5 1.500 5 4l1.500 9a2 2 0 0 1-2 2.300H7.500a2 2 0 0 1-2-2.300z"/><path d="M9 5.500l1.500-2.200M15 5.500l-1.500-2.200M9.500 13.500c1.500 1 3.500 1 5 0"/>',
+  water:'<path class="f" d="M12 3.500c3.800 4.600 6 7.600 6 10.700a6 6 0 0 1-12 0c0-3.100 2.200-6.100 6-10.700z"/><path d="M9.200 14.500a3 3 0 0 0 2.300 2.400"/>',
+  fly:'<path class="f" d="M2.500 14c3-.2 5-1.800 6.500-4.500 1.200-2.200 3.500-3 6-2l4.500 1.800-3.500 1.400c-.5 4.500-4 7.800-8.500 7.800z"/><path d="M12.500 9.500c-.8-2.500-2.500-4-5-4.800"/>',
+  settings:'<circle class="f" cx="12" cy="12" r="3.200"/><path d="M12 2.800v2.400M12 18.800v2.400M2.800 12h2.400M18.800 12h2.400M5.500 5.500l1.700 1.700M16.800 16.800l1.700 1.700M18.500 5.500l-1.700 1.700M7.200 16.800l-1.700 1.700"/>',
+  language:'<circle class="f" cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  city:'<path class="f" d="M4 20.500V9.500l5-2.500v13.500M9 20.500V5l7 2.500v13"/><path d="M16 20.500V11l4 1.500v8M2.500 20.500h19M11.500 10h1.500M11.500 13.500h1.500"/>',
+  trophy:'<path class="f" d="M7.500 4h9v5.500a4.500 4.500 0 0 1-9 0z"/><path d="M7.500 6H4.500c0 3 1.200 4.500 3.500 4.800M16.500 6h3c0 3-1.200 4.500-3.500 4.800M12 14v3.500M8.500 20.500h7M9.500 17.500h5l.5 3h-6z"/>',
+  egg:'<path class="f" d="M12 3c4 0 7 5.800 7 10.800a7 7 0 0 1-14 0C5 8.800 8 3 12 3z"/><path d="M9 14.500c.3 1.600 1.400 2.600 3 2.800"/>',
+  coin:'<circle class="f" cx="12" cy="12" r="8.500"/><path d="M12 7v10M9.500 9.700c0-1.200 1.100-2 2.500-2s2.500.8 2.500 2-1.100 1.600-2.500 2-2.500.8-2.500 2 1.100 2 2.500 2 2.500-.8 2.500-2"/>',
+  barrel:'<path class="f" d="M6.500 4h11c1 5 1 11 0 16h-11c-1-5-1-11 0-16z"/><path d="M6.200 8.500h11.600M6 15.500h12M12 4v16"/>',
+  heart:'<path class="f" d="M12 20s-7.500-4.500-7.500-10.200A4.200 4.200 0 0 1 12 7.500a4.200 4.200 0 0 1 7.500 2.300C19.500 15.500 12 20 12 20z"/>',
+  vet:'<rect class="f" x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  buyers:'<circle class="f" cx="9" cy="8.500" r="3.200"/><path d="M3 20c.5-3.700 3-5.500 6-5.500s5.500 1.800 6 5.500M16.500 5.800a3 3 0 0 1 0 5.700M18 14.800c1.800.8 2.900 2.500 3.200 5"/>',
+  bath:'<path class="f" d="M3.500 12.500h17v2.500a4.500 4.500 0 0 1-4.500 4.500H8a4.500 4.500 0 0 1-4.500-4.500z"/><path d="M6 12.500V7a2.500 2.500 0 0 1 4.500-1.500M7 19.500l-1 1.500M17 19.500l1 1.500"/>',
+  diary:'<path class="f" d="M5 4.500A1.500 1.500 0 0 1 6.500 3H19v15.500H6.500A1.500 1.500 0 0 0 5 20z"/><path d="M5 20a1.500 1.500 0 0 0 1.500 1.500H19V18.500M9 7.500h6M9 11h4"/>',
+  medal:'<circle class="f" cx="12" cy="14.500" r="5.500"/><path d="M8.500 3.500l3.500 6M15.500 3.500L12 9.500M12 12l1 2h2l-1.600 1.300.6 2L12 16.200 10 17.300l.6-2L9 14h2z"/>',
+  chart:'<path d="M4 4v16h16"/><path class="f" d="M7.500 15.500v-3M12 15.500V8M16.500 15.500v-5"/><rect class="f" x="6" y="12.500" width="3" height="3" rx=".6"/><rect class="f" x="10.500" y="8" width="3" height="7.500" rx=".6"/><rect class="f" x="15" y="10.500" width="3" height="5" rx=".6"/>',
+  roster:'<rect class="f" x="4" y="3.500" width="16" height="17" rx="2.500"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  move:'<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/><circle class="f" cx="12" cy="12" r="2.200"/>',
+  book:'<path class="f" d="M3.500 5.500C6.500 4 9.500 4 12 6c2.500-2 5.500-2 8.500-.5V19c-3-1.500-6-1.500-8.500.5-2.500-2-5.500-2-8.500-.5z"/><path d="M12 6v13.500"/>',
+  card:'<rect class="f" x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="8.500" cy="11" r="2"/><path d="M13.500 10h4M13.500 13.500h4M6 16h5"/>',
+  tools:'<path class="f" d="M14.500 5.500a4 4 0 0 0 4.800 4.800l-9.500 9.500a2.100 2.100 0 0 1-3-3z"/><path d="M14.500 5.500l3 3"/>',
+  breeding:'<path class="f" d="M8 18.500S3 15.200 3 11.300A3.200 3.200 0 0 1 8 8.800a3.200 3.200 0 0 1 5 2.500c0 3.900-5 7.200-5 7.200z"/><path d="M16.500 5.500a3.200 3.200 0 0 1 4.500 4.300c0 2.500-2 4.300-4 5.700"/>',
+  skip:'<path class="f" d="M4 6l8 6-8 6zM12.500 6l8 6-8 6z"/>',
+  speed:'<circle class="f" cx="12" cy="13" r="8"/><path d="M12 13l4-4M9 3h6"/>',
+  sun:'<circle class="f" cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M18.700 5.300l-1.800 1.800M7.100 16.900l-1.800 1.800"/>',
+  moon:'<path class="f" d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',
+  sound:'<path class="f" d="M4 9.500v5h3.500l5 4v-13l-5 4z"/><path d="M16 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>',
+  mute:'<path class="f" d="M4 9.500v5h3.500l5 4v-13l-5 4z"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', minus:'<path d="M5 12h14"/>',
+  center:'<circle class="f" cx="12" cy="12" r="3.500"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',
+  lock:'<rect class="f" x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2.500"/>',
+  check:'<circle class="f" cx="12" cy="12" r="9"/><path d="M7.800 12.300l2.800 2.800 5.600-5.800"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  reset:'<path d="M4.500 12a7.500 7.500 0 1 0 2.500-5.600"/><path class="f" d="M4 4v5h5z"/>',
+  camera:'<path class="f" d="M3.500 8.500a2 2 0 0 1 2-2h2l1.500-2h6l1.500 2h2a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.500"/>',
+  fan:'<circle class="f" cx="12" cy="12" r="1.800"/><path d="M12 10.200C11 6 12 3.500 14.500 4c2 .5 1.500 3.500-2.500 6.200zM13.800 12c4.200-1 6.700 0 6.200 2.500-.5 2-3.500 1.500-6.200-2.500zM12 13.800c1 4.200 0 6.700-2.500 6.200-2-.5-1.500-3.500 2.500-6.200zM10.200 12c-4.200 1-6.700 0-6.200-2.500.5-2 3.500-1.500 6.200 2.500z"/>',
+  heater:'<path class="f" d="M12 3c1 3.500 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .2 1.500 1 2 1.800 2.300C10.200 8.500 10.500 5.500 12 3z"/>',
+  shield:'<path class="f" d="M12 3l7.500 3v5.500c0 4.500-3 8-7.500 9.500-4.500-1.500-7.500-5-7.500-9.500V6z"/><path d="M9 12l2.200 2.200L15.500 10"/>',
+  pill:'<rect class="f" x="3.500" y="9" width="17" height="6.500" rx="3.250" transform="rotate(-35 12 12)"/><path d="M9.800 9.800l4.400 4.400"/>',
+  star:'<path class="f" d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.800L12 16.800 6.800 19.600l1-5.800L3.500 9.700l5.900-.8z"/>',
+  paint:'<path class="f" d="M12 3c5 0 9 3.500 9 8 0 3-2 4-4 4h-2c-1.500 0-2 1-1.500 2.200.6 1.300.2 3.800-2 3.800-5 0-8.500-3.500-8.500-8S7 3 12 3z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.500" r="1"/><circle cx="16" cy="10" r="1"/>',
+  design:'<path class="f" d="M4 11l8-6.500L20 11v8.500H4z"/><path d="M14 17l5.500-5.500 2 2L16 19z"/>',
+  race:'<path d="M5 3v18"/><path class="f" d="M5 4.500h14l-2.500 4 2.500 4H5z"/><path d="M9 4.500v8M13 4.500v8M5 8.500h14" stroke-width="1.200"/>',
+  incubator:'<rect class="f" x="3.500" y="6" width="17" height="13" rx="3"/><path d="M12 9c1.800 0 3 2.200 3 4a3 3 0 0 1-6 0c0-1.800 1.200-4 3-4zM7 3.500c0 1 1 1 1 2M16 3.500c0 1 1 1 1 2M7 21.500h10"/>',
+  nest:'<path class="f" d="M3 12.500c.5 4.500 4.300 7 9 7s8.500-2.500 9-7z"/><path d="M4.500 15c4 2 11 2 15 0M7 17.500c3 1 7 1 10 0M9 12.500V10M15 12.500V10"/><ellipse cx="12" cy="9.300" rx="2.600" ry="3.300"/>',
+  cage:'<path class="f" d="M4.500 9.500a7.500 7.500 0 0 1 15 0V19h-15z"/><path d="M8.500 4.500V19M12 2.500V19M15.500 4.500V19M3 19h18M3 21.500h18M12 2.500V1"/>',
+  dusk:'<path d="M3 18.500h18M6.500 18.500a5.500 5.500 0 0 1 11 0"/><path class="f" d="M6.500 18.500a5.500 5.500 0 0 1 11 0z"/><path d="M12 6v2.500M4.800 10l1.700 1.700M19.200 10l-1.700 1.700"/>',
+  tree:'<path class="f" d="M12 20.500v-6M7 14.500c-3 0-4-3-2.500-5.500C3.500 6 6 3.500 9 4.500 10.500 2.500 14 2.500 15.500 4.500c3-1 5.500 1.500 4.500 4.500 1.500 2.500.5 5.500-2.500 5.500z"/>',
+  warn:'<path class="f" d="M12 4l9 16H3z"/><path d="M12 10v4.500M12 17.500v.1"/>',
+  snow:'<path d="M12 3v18M4.500 7.500l15 9M4.500 16.500l15-9M9.500 4.500L12 6.500l2.500-2M9.500 19.500L12 17.500l2.500 2"/>',
+  dot:'<circle class="f" cx="12" cy="12" r="5"/>',
+  box:'<rect class="f" x="5" y="5" width="14" height="14" rx="3"/>',
+  chev:'<path d="M9 5l7 7-7 7"/>',
+  bolt:'<path class="f" d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  pkg:'<path class="f" d="M3.500 8l8.500-4.500L20.500 8v9L12 21.500 3.500 17z"/><path d="M3.500 8L12 12.500 20.500 8M12 12.500v9"/>'
+  };
+  var ALIAS={"market": "shop", "manage": "chart", "grain": "feed", "drop": "water", "ff": "skip", "build": "tools", "gear": "settings", "sparkle": "star", "flagc": "race", "flag": "race", "cross": "vet", "x": "close"};
+  function svg(n,sz){ var k=ALIAS[n]||n; if(!P3[k]) return svgOld(n,sz); sz=sz||22; return '<svg class="ic3" viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P3[k].replace(/class="f"/g,'fill="currentColor" fill-opacity=".18"')+'</svg>'; }
   function fill(root){ (root||document).querySelectorAll('[data-ic]').forEach(function(e){ e.innerHTML=svg(e.getAttribute('data-ic'),+e.getAttribute('data-sz')||22); }); }
   var MAP={'💉':'cross','🩺':'cross','🩹':'cross','🏥':'cross','🏁':'flag','📚':'book','📔':'book','📜':'book','📖':'book','🤝':'heart','🛁':'drop','🧹':'build','🔧':'build','🧰':'pkg','📦':'pkg','🎁':'pkg','🏋':'star','🧬':'star','🏆':'trophy','🥇':'trophy','🌟':'star','✔':'check','✓':'check','✖':'x','✗':'x','❌':'x','💀':'x','✝':'x','📈':'chart','🪶':'birds','🐦':'birds','🐥':'birds','🏠':'farm','🏗':'build','🧱':'box','💰':'coin','🪱':'minus','💩':'dot','🤒':'warn','🖼':'box','🎞':'box','🔄':'ff','♻':'ff','📋':'tasks','🔊':'sound','💡':'sun','🌈':'sun','🧭':'center','👥':'birds','✋':'minus','🎨':'star','😣':'warn','😌':'check','😰':'warn','★':'star','🌾':'grain','💧':'drop','🪙':'coin','🥚':'egg','🪺':'egg','🐣':'egg','🕊':'birds','🌳':'tree','🎥':'center','💊':'plus','💔':'heart','❤':'heart','🔥':'sun','🪨':'minus','❄':'snow','⭐':'star','🔒':'lock','⚠':'warn','🔨':'build','🪵':'build','✅':'check','🟡':'dot','⬜':'box','🎯':'check','🏅':'star','🎉':'star','🆘':'warn','✨':'star','💾':'box','📂':'box','📤':'chev','🎓':'star','♂':null,'♀':null};
+  var OV={"🩺": "vet", "💉": "vet", "🩹": "vet", "🏥": "vet", "🏁": "race", "📔": "diary", "🤝": "buyers", "🛁": "bath", "🧹": "tools", "🔧": "tools", "🏗": "tools", "🪵": "tools", "🏅": "medal", "🧬": "breeding", "🎨": "paint", "💊": "pill", "🏆": "trophy", "🥇": "trophy", "📚": "book"}; Object.keys(OV).forEach(function(k){ MAP[k]=OV[k]; });
   var RX=new RegExp('('+Object.keys(MAP).filter(function(k){return MAP[k];}).join('|')+')\\uFE0F?','g');
   function emo(str){ return String(str).replace(RX,function(m,k){ return '<span class="ei">'+svg(MAP[k],15)+'</span>'; }); }
   var busy=false, TEST=new RegExp(RX.source);
