@@ -245,14 +245,19 @@ BLS.UI = (function(){
     else if(p[0]==='sb'){ var b=Sim.bird(+p[1]); if(b) Sim.sell(b); } else if(p[0]==='se') Sim.sellEgg(+p[1]); else if(p[0]==='sa') Sim.avSell(p[1]); else if(p[0]==='or') Sim.fillOrder(+p[1],+p[2]);
     hud(); showShop(shopTab);
   }
+  function keepScroll(y){ body.scrollTop=y; if(window.requestAnimationFrame) requestAnimationFrame(function(){ body.scrollTop=y; }); }
+  BLS.UIkeepScroll=keepScroll;
   function showShop(tab){
     tab=tab||shopTab; var same=cur.kind==='shop'&&shopTab===tab, y=same?body.scrollTop:0; if(!same) sellArm=null; shopTab=tab;
     var tabs=TABS.map(function(t){ return '<button class="tab'+(t[0]===tab?' on':'')+'" data-tab="'+t[0]+'"><span data-ic="'+t[1]+'" data-sz="22"></span><small>'+T('tab_'+t[0])+'</small></button>'; }).join('');
     open('shop',T('market'),'<div class="shop-top"><div class="wallet"><i></i><b dir="ltr">'+Sim.G.coins.toLocaleString('en')+'</b></div><div class="tabs">'+tabs+'</div></div>'+shopHtml(tab));
-    BLS.Icons.fill(body); body.scrollTop=y;
+    BLS.Icons.fill(body);
     body.querySelectorAll('[data-pic]').forEach(function(e){ var cn=canvasFor(e.getAttribute('data-pic')); if(cn) e.appendChild(cn); });
     body.querySelectorAll('[data-tab]').forEach(function(e){ e.onclick=function(){ showShop(e.getAttribute('data-tab')); }; });
     body.querySelectorAll('[data-act]').forEach(function(e){ e.onclick=function(){ shopAct(e.getAttribute('data-act')); }; });
+    // m47: restore the scroll AFTER the pictures are in the DOM and after layout. Before this, the restore ran while the
+    // rows were still shorter than the final list, so it clamped to ~0 and the list jumped to the top on every sell tap.
+    keepScroll(y);
   }
   function showComp(){
     var G=Sim.G; Sim.ensureComp(); var K=G.comp, left=Math.max(0,Math.ceil(K.nextShow-G.t)), me=Sim.bird(K.entry);

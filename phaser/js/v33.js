@@ -193,7 +193,7 @@
         t:Sim.TASKS.filter(function(t){ return !g.tasks[t.id]&&t.ok(); }).length,e:cl.filter(function(x){ return x.have&&!x.got; }).length,a:0}}; }
   function card(ic,title,sub,p,reward,btn,state){ return '<div class="hc '+(state||'')+'"><div class="hci">'+ic+'</div><div class="hcm"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+(p===null?'':bar(p,state==='ready'?'rd':state==='done'?'dn':''))+'</div><div class="hcr">'+(reward?'<span class="chip gold">🪙 '+reward+'</span>':'')+(btn||'')+'</div></div>'; }
   function hub(want,c2){
-    if(want) tab=want; if(c2) cat=c2; var d=hubData(), g=d.g, T2=tab, h='';
+    if(want) tab=want; if(c2) cat=c2; var _sb=document.getElementById('sheet-body'), _sy=_sb?_sb.scrollTop:0; var d=hubData(), g=d.g, T2=tab, h='';
     var total=Sim.TASKS.length+d.cl.length+d.ach.length, done=d.gDone+d.cGot+d.aDone, xpn=100*g.level;
     h+='<div class="hhero"><div class="hlv"><b>'+g.level+'</b><small>'+tx('مستوى','LV')+'</small></div><div class="hhm"><div class="hht"><b>'+tx('رحلتك','Your journey')+'</b><span class="chip gold">🪙 '+g.coins+'</span></div>'+bar(pct(g.xp,xpn))+'<small>XP '+Math.round(g.xp)+' / '+xpn+' · '+tx('مكتمل','Complete')+' '+done+' / '+total+'</small></div></div>';
     var tabs=[['q','🎯',tx('مهام','Quests'),d.badge.q],['g','🏁',tx('أهداف','Goals'),d.badge.t],['e','📖',tx('الموسوعة','Encyclopedia'),d.badge.e],['a','🏆',tx('إنجازات','Badges'),0]];
@@ -210,13 +210,14 @@
     h+='</div>';
     BLS.UIopen('tasks',tx('المهام والموسوعة','Quests and Encyclopedia'),h,{full:1});
     var b=$('sheet-body'), pane=b.querySelector('.hpane'); if(pane) pane.classList.add('in');
-    b.querySelectorAll('[data-t]').forEach(function(e){ e.onclick=function(){ var k=e.getAttribute('data-t'); if(k!==tab){ tab=k; var y=0; hub(); } }; });
+    b.querySelectorAll('[data-t]').forEach(function(e){ e.onclick=function(){ var k=e.getAttribute('data-t'); if(k!==tab){ tab=k; b.scrollTop=0; hub(); } }; });
     b.querySelectorAll('[data-c]').forEach(function(e){ e.onclick=function(){ cat=e.getAttribute('data-c'); hub(); }; });
     var lg=$('q-login'); if(lg) lg.onclick=function(){ Sim.claimLogin(); hub(); };
     b.querySelectorAll('[data-q]').forEach(function(e){ e.onclick=function(){ var a=e.getAttribute('data-q'); Sim.claimQuest(a[0],+a.slice(1)); hub(); }; });
     b.querySelectorAll('[data-g]').forEach(function(e){ e.onclick=function(){ Sim.claim(e.getAttribute('data-g')); hub(); }; });
     b.querySelectorAll('[data-cl]').forEach(function(e){ e.onclick=function(){ Sim.claimColl(e.getAttribute('data-cl')); hub(); }; });
     var ea=$('e-all'); if(ea) ea.onclick=function(){ Sim.collList().forEach(function(x){ if(x.have&&!x.got) Sim.claimColl(x.k); }); hub(); };
+    if(BLS.UIkeepScroll) BLS.UIkeepScroll(_sy);
   }
   BLS.hub=hub; checkAch();
 
