@@ -52,5 +52,65 @@
     // stepping stones from the yard to the front wall
     for(var st=0;st<0;st++) cyl(0.3+hash(st)*0.05,0.05,'#cbc2b1',7.5+Math.sin(st)*0.2,0.025,11.9+st*0.0,null,false);
   }
-  window.BLS_FARM_API={ground:ground,beds:BEDS,yard:YARD};
+
+  // ---------- village and fields (stage 2): replaces the city in the farm setting
+  var GCX=8, GCZ=6.7, GS=300, GY=-6.0;
+  function paintFields(){
+    var N=2048, cv=document.createElement('canvas'); cv.width=N; cv.height=N; var c=cv.getContext('2d'); var k=N/GS;
+    function U(x){ return (x-(GCX-GS/2))*k; } function V(z){ return (z-(GCZ-GS/2))*k; }
+    c.fillStyle='#7ea63c'; c.fillRect(0,0,N,N);
+    for(var i=0;i<700;i++){ c.globalAlpha=0.18; c.fillStyle=['#6a9632','#8fb446','#5f8a2c'][i%3]; c.beginPath(); c.ellipse(hash(i*2.1)*N,hash(i*4.9)*N,14+hash(i)*40,10+hash(i*3)*28,hash(i)*3,0,6.283); c.fill(); }
+    c.globalAlpha=1;
+    var types=[['#d9b84a','#b8962f'],['#5f9a32','#3f7a24'],['#3e7a2a','#2b5a1c'],['#7b5a3a','#523a24'],['#8bb53c','#5a8a24'],['#e0c25a','#bfa03a']];
+    var cw=15, ch=11, gap=2.2;  /* 300 units over 2048px: about 6.8px per unit */
+    for(var gx=GCX-GS/2; gx<GCX+GS/2; gx+=cw+gap) for(var gz=GCZ-GS/2; gz<GCZ+GS/2; gz+=ch+gap){
+      var n=Math.floor(gx*3.1+gz*7.7); var t=types[Math.floor(hash(n)*6)]; var x=U(gx), y=V(gz), w=cw*k, h=ch*k;
+      c.fillStyle='#9c8456'; c.fillRect(x-4,y-4,w+8,h+8);
+      c.fillStyle=t[0]; c.fillRect(x,y,w,h);
+      var vert=hash(n*2.3)>0.5; c.strokeStyle=t[1]; c.lineWidth=3;
+      for(var r=0;r<(vert?cw:ch)*1.4;r++){ c.beginPath(); if(vert){ c.moveTo(x+r*w/(cw*1.4),y); c.lineTo(x+r*w/(cw*1.4),y+h); } else { c.moveTo(x,y+r*h/(ch*1.4)); c.lineTo(x+w,y+r*h/(ch*1.4)); } c.stroke(); }
+      c.globalAlpha=0.25; c.fillStyle='#fff3c0'; c.fillRect(x,y,w,h*0.2); c.globalAlpha=1; }
+    // dirt roads along every 4th gap and a winding canal
+    c.fillStyle='#b99a66'; for(var rx=GCX-GS/2+(cw+gap)*3-gap; rx<GCX+GS/2; rx+=(cw+gap)*4) c.fillRect(U(rx),0,gap*k+2,N);
+    for(var rz=GCZ-GS/2+(ch+gap)*2-gap; rz<GCZ+GS/2; rz+=(ch+gap)*5) c.fillRect(0,V(rz),N,gap*k+2);
+    c.strokeStyle='#4d9db4'; c.lineWidth=2.2*k; c.lineCap='round'; c.beginPath(); c.moveTo(0,V(GCZ-40)); for(var q=1;q<=20;q++) c.lineTo(q*N/20,V(GCZ-40)+Math.sin(q*0.9)*3*k+q*2.5); c.stroke();
+    c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=0.5*k; c.stroke();
+    var t2=new THREE.CanvasTexture(cv); t2.anisotropy=4; t2.wrapS=t2.wrapT=THREE.ClampToEdgeWrapping; return t2;
+  }
+  function village(H){
+    var box=H.box, cyl=H.cyl, cone=H.cone, sph=H.sph;
+    var ico=new THREE.IcosahedronGeometry(1,0), cone4=new THREE.ConeGeometry(1,1,4), cyl6=new THREE.CylinderGeometry(1,1,1,6);
+    function c4(r,h,col,x,y,z,ry){ var m=cone(r,h,col,x,y,z); m.geometry=cone4; m.rotation.y=ry||0.785; return m; }
+    function blob(rx,ry,rz,col,x,y,z){ var m=sph(rx,ry,rz,col,x,y,z); m.geometry=ico; return m; }
+    function trunk(r,h,col,x,y,z){ var m=cyl(r,h,col,x,y,z); m.geometry=cyl6; return m; }
+    // ground plane with painted fields
+    var gm=new THREE.Mesh(new THREE.PlaneGeometry(GS,GS),new THREE.MeshLambertMaterial({map:paintFields(),color:'#ffffff'})); gm.rotation.x=-Math.PI/2; gm.position.set(GCX,GY,GCZ); gm.receiveShadow=true; H.world.add(gm); BLS_FARM_API.ground2=gm;
+    // the farmhouse under the rooftop: mud-brick body, doors and windows on the three visible faces
+    box(18.0,5.6,12.6,'#d9c3a0',8,-3.3,6.7); box(18.3,0.5,12.9,'#c9ae86',8,-0.7,6.7); box(18.1,0.8,12.7,'#b99c74',8,-5.7,6.7);
+    for(var i=0;i<5;i++){ var wx=0.5+i*3.6; box(1.0,1.5,0.14,'#3a2a1e',wx,-2.4,13.05); box(1.2,0.14,0.22,'#cbb48c',wx,-3.2,13.1); box(1.0,1.5,0.14,'#3a2a1e',wx,-2.4,13.05); }
+    box(1.6,2.4,0.16,'#6b4423',8.5,-4.7,13.06); box(2.0,0.16,0.3,'#c9ae86',8.5,-3.45,13.1);
+    for(var j=0;j<3;j++){ box(0.14,1.5,1.0,'#3a2a1e',-1.05,-2.4,2.3+j*4.0); box(0.14,1.5,1.0,'#3a2a1e',17.05,-2.4,2.3+j*4.0); }
+    // village houses around, low rise, flat roofs and hip roofs, along the road grid
+    var HC=['#e3cfa8','#d9b98a','#ead9b8','#cfae7a','#e8c9a0','#d7bf98'], RC=['#b5543a','#c4694a','#a4482f'];
+    var placed=0;
+    for(var n=0;placed<46&&n<400;n++){ var ang=hash(n*3.3)*6.283, rad=26+hash(n*5.1)*50, x=GCX+Math.cos(ang)*rad*1.25, z=GCZ+Math.sin(ang)*rad; if(Math.abs(x-GCX)<20&&Math.abs(z-GCZ)<17) continue; placed++;
+      var w=3.2+hash(n)*2.4, d=3.2+hash(n*2)*2.2, hh=3.4+hash(n*7)*3.8, col=HC[n%6]; var by=GY+hh/2;
+      box(w,hh,d,col,x,by,z); box(w+0.2,0.22,d+0.2,'#efe2c3',x,GY+hh+0.05,z);
+      if(n%3===0){ c4(Math.max(w,d)*0.78,1.6,RC[n%3],x,GY+hh+0.9,z); }
+      else { box(w*0.9,0.22,d*0.9,'#c8b490',x,GY+hh+0.2,z); if(n%4===1) trunk(0.5,0.9,'#4a5560',x+w*0.2,GY+hh+0.7,z); if(n%5===2) box(0.9,1.0,0.9,'#d9c3a0',x-w*0.25,GY+hh+0.7,z+d*0.2); }
+      var fl=Math.max(1,Math.floor(hh/2.2)); for(var f=0;f<fl;f++){ for(var q=0;q<2;q++){ box(0.55,0.8,0.12,'#33261b',x+(q?0.3:-0.3)*w,GY+0.95+f*2.0,z+d/2+0.02); } }
+      box(0.7,1.5,0.12,'#6b4423',x,GY+0.8,z+d/2+0.03); }
+    // pigeon towers (landmark)
+    [[-30,-20],[44,30]].forEach(function(p,pi){ var px=p[0],pz=p[1]; trunk(2.1,9,'#d9c3a0',px,GY+4.5,pz); c4(2.4,2.6,'#c4694a',px,GY+10.2,pz); for(var r=0;r<5;r++) for(var a=0;a<8;a++){ var an=a/8*6.283+r*0.4; box(0.3,0.3,0.1,'#3a2a1e',px+Math.cos(an)*2.1,GY+2+r*1.5,pz+Math.sin(an)*2.1).rotation.y=-an+1.571; } });
+    // palms and round trees on field edges
+    var pc=['#3f8a3a','#4f9a44','#2f7a30','#5aa24a'];
+    for(var pn=0;pn<64;pn++){ var pa=hash(pn*8.8)*6.283, pr=18+hash(pn*4.4)*65, ppx=GCX+Math.cos(pa)*pr*1.25, ppz=GCZ+Math.sin(pa)*pr; if(Math.abs(ppx-GCX)<19&&Math.abs(ppz-GCZ)<16) continue; var ph=5.5+hash(pn)*4;
+      trunk(0.2,ph,'#8a6a46',ppx,GY+ph/2,ppz); for(var fr=0;fr<7;fr++){ var fa=fr/7*6.283+pn; var fm=box(0.18,0.06,2.6,pc[fr%4],ppx+Math.cos(fa)*1.1,GY+ph+0.1,ppz+Math.sin(fa)*1.1); fm.rotation.y=-fa+1.571; fm.rotation.x=0.45; }
+      blob(0.5,0.35,0.5,'#6b4f2e',ppx,GY+ph,ppz); }
+    for(var tn=0;tn<50;tn++){ var ta=hash(tn*6.1)*6.283, tr=16+hash(tn*9.3)*70, tx=GCX+Math.cos(ta)*tr*1.25, tz=GCZ+Math.sin(ta)*tr; if(Math.abs(tx-GCX)<19&&Math.abs(tz-GCZ)<16) continue; var th=1.6+hash(tn)*1.2, s=1.4+hash(tn*2)*1.1;
+      trunk(0.22,th,'#6b4a2e',tx,GY+th/2,tz); blob(s,s*0.85,s,pc[tn%4],tx,GY+th+s*0.7,tz); blob(s*0.7,s*0.65,s*0.7,pc[(tn+1)%4],tx+s*0.5,GY+th+s*1.1,tz+s*0.2); }
+    // field props: haystacks and a few scarecrows far out
+    for(var hn=0;hn<24;hn++){ var hx=GCX+(hash(hn*3.7)-0.5)*130, hz=GCZ+(hash(hn*5.9)-0.5)*130; if(Math.abs(hx-GCX)<22&&Math.abs(hz-GCZ)<19) continue; c4(1.1,1.6,'#d8b94a',hx,GY+0.8,hz,0); box(0.9,0.5,0.9,'#c4a23a',hx+2,GY+0.25,hz+0.5); }
+  }
+  window.BLS_FARM_API={ground:ground,beds:BEDS,yard:YARD,village:village};
 })();
