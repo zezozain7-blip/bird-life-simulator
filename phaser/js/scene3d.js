@@ -8,7 +8,10 @@
   // Fenced yard = world x -4.5..20.5, z -2.5..15.5 -> sim x -2.5..15.5, y -4.5..20.5 (0.5 margin kept). The loft block stays off-limits.
   if(window.BLS_FARM){ var YW={x0:-2.0,x1:15.0,y0:-4.0,y1:20.0};
     L.walkable=function(x,y){ return x>YW.x0&&x<YW.x1&&y>YW.y0&&y<YW.y1&&!(x<2.9&&y>0.7&&y<5.9); };
-    L.randSpot=function(){ var best=null,bd=-1; for(var i=0;i<24;i++){ var x=YW.x0+0.3+Math.random()*(YW.x1-YW.x0-0.6), y=YW.y0+0.3+Math.random()*(YW.y1-YW.y0-0.6); if(!L.walkable(x,y)) continue; var md=9; var bs=Sim.G?Sim.G.birds:[]; for(var j=0;j<bs.length;j++){ if(bs[j].z>0.05) continue; var d=Math.hypot(bs[j].x-x,bs[j].y-y); if(d<md) md=d; } if(md>bd){ bd=md; best={x:x,y:y,z:0}; } if(bd>1.6) break; } return best||{x:5,y:5,z:0}; }; }
+    L.randSpot=function(){ var best=null,bd=-1; for(var i=0;i<24;i++){ var x=YW.x0+0.3+Math.random()*(YW.x1-YW.x0-0.6), y=YW.y0+0.3+Math.random()*(YW.y1-YW.y0-0.6); if(!L.walkable(x,y)) continue; var md=9; var bs=Sim.G?Sim.G.birds:[]; for(var j=0;j<bs.length;j++){ if(bs[j].z>0.05) continue; var d=Math.hypot(bs[j].x-x,bs[j].y-y); if(d<md) md=d; } if(md>bd){ bd=md; best={x:x,y:y,z:0}; } if(bd>1.6) break; } return best||{x:5,y:5,z:0}; };
+    // m51: the loft is movable in farm mode; nest and roof-perch spots follow its offset (shared sim.js untouched).
+    var _np=L.nestPos; L.nestPos=function(i){ var p=_np(i); var G=Sim.G, m=G&&G.mv&&G.mv.loft; if(m){ p.x+=m[0]-2.2; p.y+=m[1]-3.325; } return p; };
+    var _rp=L.roofPerch; L.roofPerch=function(){ var p=_rp(); var G=Sim.G, m=G&&G.mv&&G.mv.loft; if(m&&p.z===L.roofZ){ p.x+=m[0]-2.2; p.y+=m[1]-3.325; } return p; }; }
   var renderer, scene, camera, world, dyn, sun, hemi, moon, ray=new THREE.Raycaster(), V=new THREE.Vector3(), V2=new THREE.Vector3();
   var W=window.innerWidth, H=window.innerHeight, stats={draw:0,tris:0};
   var follow=false, sel=-1, home=null, rainOn=false;
@@ -49,18 +52,19 @@
   function texNum(n){ return ctex(32,32,function(c,w,h){ c.fillStyle='#f3e2bd'; c.fillRect(0,0,w,h); c.strokeStyle='#6a4426'; c.lineWidth=3; c.strokeRect(1,1,w-2,h-2); c.fillStyle='#4a2e1c'; c.font='bold 22px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(String(n),16,17); }); }
 
   // ---------- static world
-  var OBSTX=null, nestG=[], nestDoor=[], nestStraw=[], eggPool=[], feedG=[], waterG=[], perchG=[], dirtI, barrelG, barrelFill, aviaryG, avBG, avList=[], avSig='', selRing, lantern, tankMeshes=[], farLOD=null, farGlow=null, cloudG=[], windowMats=[];
+  var OBSTX=null, loftG=null, nestG=[], nestDoor=[], nestStraw=[], eggPool=[], feedG=[], waterG=[], perchG=[], dirtI, barrelG, barrelFill, aviaryG, avBG, avList=[], avSig='', selRing, lantern, tankMeshes=[], farLOD=null, farGlow=null, cloudG=[], windowMats=[];
   var NEST_Y=[0.45,1.35], NX=[1.75,2.8,3.85,4.9];
   var BARREL={x:3.9,z:9.3};
   // ---------- movable environment props: each is built once (code only), merged into ONE mesh, and offset from its home spot.
   // sim coords: x = depth (scene z), y = lateral (scene x). Saved as G.mv = {key:[x,y]}.
   var STAT=[], shellM=[], styleG=null, curLoft='';
-  function applyLoft(G){ var k=G.loftStyle||''; if(k===curLoft) return; curLoft=k; if(styleG){ world.remove(styleG); styleG.traverse(function(m){ if(m.isMesh) m.geometry.dispose(); }); styleG=null; } var ok=k&&window.BLS_LOFTS&&BLS_LOFTS.keys.indexOf(k)>=0; if(ok){ var g=new THREE.Group(); BLS_LOFTS.shell(k,g); styleG=mergeDeep(g); styleG.position.set(3.325,0,1.475); world.add(styleG); } shellM.forEach(function(m){ m.visible=!ok; }); }
+  function applyLoft(G){ var k=G.loftStyle||''; if(k===curLoft) return; curLoft=k; if(styleG){ (loftG||world).remove(styleG); styleG.traverse(function(m){ if(m.isMesh) m.geometry.dispose(); }); styleG=null; } var ok=k&&window.BLS_LOFTS&&BLS_LOFTS.keys.indexOf(k)>=0; if(ok){ var g=new THREE.Group(); BLS_LOFTS.shell(k,g); styleG=mergeDeep(g); styleG.position.set(3.325,0,1.475); (loftG||world).add(styleG); } shellM.forEach(function(m){ m.visible=!ok; }); }
   function stat(k,ar,sx,sz,r,h,fn){ var tmp=new THREE.Group(), w0=world; world=tmp; try{ fn(); } finally { world=w0; } var g=mergeDeep(tmp,/^(palm|fan|tree|cyp|bush)/.test(k)?VCS:null); scene.add(g); STAT.push({k:k,ar:ar,ox:sz,oy:sx,x:sz,y:sx,r:r,h:h,g:g}); }
   function mv(k,ar,sx,sz,r,h,fn){ stat(k,ar,sx,sz,r,h,fn); }
   function syncStat(G){ var M=G&&G.mv||{}; STAT.forEach(function(s){ var p=M[s.k]; s.x=p?p[0]:s.ox; s.y=p?p[1]:s.oy; var E=window.BLS_EDIT, lift=(E&&E.on&&E.drag&&E.drag.id==='s_'+s.k)?0.22:0;
-      if(s.abs) s.g.position.set(s.y,lift,s.x); else s.g.position.set(s.y-s.oy,lift,s.x-s.ox); }); }
-  function statObstacles(){ return STAT.map(function(s){ return {x:s.x,y:s.y,r:Math.min(s.r,s.k.indexOf('planter')===0?0.9:s.r)}; }); }
+      if(s.abs) s.g.position.set(s.y,lift,s.x); else s.g.position.set(s.y-s.oy,lift,s.x-s.ox);
+      if(s.k==='loft'&&OBST_LOFT.length===2){ OBST_LOFT[0].x=s.x-0.45; OBST_LOFT[0].y=s.y-1.425; OBST_LOFT[1].x=s.x-0.45; OBST_LOFT[1].y=s.y+1.275; } }); }
+  function statObstacles(){ return STAT.map(function(s){ return {x:s.x,y:s.y,r:Math.min(s.r,s.k==='loft'?1.0:(s.k.indexOf('planter')===0?0.9:s.r))}; }); }
   function buildWorld(){
     world=new THREE.Group(); scene.add(world);
     var pave=texPave(); pave.repeat.set(18,13); var brick=texBrick(), roofT=texRoof(), woodT=texWood();
@@ -72,6 +76,7 @@
     if(!window.BLS_FARM){     wall(8,0.55,18,0.35,1.2); wall(-0.85,6.7,0.35,12.6,1.0); wall(16.85,6.7,0.35,12.6,1.0); wall(8,12.85,18,0.3,0.42); }
     // loft
     var wd=new THREE.MeshLambertMaterial({map:woodT,color:'#ffffff'}), dk=mat('#4a2e1c'), wdD=mat('#8a5a30');
+    var _lw=world; world=loftG=new THREE.Group();   // m51: the loft builds into its own group so it can move as one piece
     var _sh0=world.children.length;
     box(4.65,2.3,1.15,wd,3.325,1.15,1.475);                                  // back body
     box(4.65,0.12,0.6,wdD,3.325,0.06,2.3);                                    // plinth
@@ -96,7 +101,8 @@
     lantern=box(0.14,0.22,0.14,new THREE.MeshBasicMaterial({color:'#ffd27a'}),5.9,1.6,2.1,world,false); box(0.18,0.04,0.18,'#4a2e1c',5.9,1.74,2.1); box(0.04,0.4,0.04,'#4a2e1c',5.9,1.95,2.1);
     // vine on the roof edge
     for(var v=0;v<10;v++){ sph(0.2+rnd()*0.12,0.14,0.18,v%2?'#34b83a':'#46d04e',0.7+v*0.45,2.68,3.0+rnd()*0.1,world,false); }
-    if(window.BLS_FARM){ ob(1.75,1.9,1.25); ob(1.75,4.6,1.25); }  // m50: keep ground birds out of the loft block now the yard is walkable
+    world=_lw; _lw.add(loftG);
+    if(window.BLS_FARM){ OBST_LOFT.push(ob(1.75,1.9,1.25), ob(1.75,4.6,1.25)); STAT.push({k:'loft',ar:'الغية',ox:2.2,oy:3.325,x:2.2,y:3.325,r:2.0,h:2.9,g:loftG}); }  // m51: movable loft + following collision
     // water tank (grey drum on a stand) + planters, as in the 2D yard
     stat('tank','تانك المية',9.0,1.6,1.2,3.2,function(){ G3(BLS_GPT.tank(),9.0,1.6,1.7);});
     // planter bed, right front
@@ -176,7 +182,7 @@
     var groups=new Map(), rm=[];
     world.traverse(function(o){
       if(!o.isMesh||Array.isArray(o.material)) return;
-      var p=o, skip=false; while(p&&p!==world){ if(p===aviaryG||cloudG.indexOf(p)>=0||p.userData&&(p.userData.nest!==undefined||p.userData.pick)) skip=true; p=p.parent; }
+      var p=o, skip=false; while(p&&p!==world){ if(p===aviaryG||p===loftG||cloudG.indexOf(p)>=0||p.userData&&(p.userData.nest!==undefined||p.userData.pick)) skip=true; p=p.parent; }
       if(skip||o.userData.nest!==undefined||o.userData.lock||o.userData.pick) return;
       if(nestDoor.indexOf(o)>=0||nestStraw.indexOf(o)>=0||o===lantern||o.material.visible===false) return;
       var k=o.material; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(o); rm.push(o);
@@ -195,7 +201,8 @@
 
   // ---------- richer vegetation + fill props (all static, merged into a few draw calls)
   var OBST=[];   // collision circles in SIM coords {x:depth,y:lateral,r}; read by main3d.js
-  function ob(sx,sy,r){ OBST.push({x:sx,y:sy,r:r}); }
+  var OBST_LOFT=[];
+  function ob(sx,sy,r){ var o={x:sx,y:sy,r:r}; OBST.push(o); return o; }
   function G3(g,x,z,sc,ry){ g.scale.setScalar(sc); g.position.set(x,0,z); if(ry) g.rotation.y=ry; world.add(g); return g; }
   function bush(x,z,s){ G3(BLS_GPT.bush(),x,z,s*1.1,hash(x*3+z)*6.28); }
   function tree(x,z,h){ G3(BLS_GPT.tree(),x,z,h/2.3,hash(x+z*5)*6.28); }

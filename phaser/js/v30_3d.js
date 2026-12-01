@@ -26,7 +26,10 @@
   function okDecor(x,y,self,r){
     if(window.BLS_FARM){ if(x<-2.0||x>15.0||y<-4.0||y>20.0) return false; } else if(x<0.3||x>12.4||y<-0.3||y>16.6) return false;
     function R(x0,x1,y0,y1){ return x>x0-r&&x<x1+r&&y>y0-r&&y<y1+r; }
-    if(R(0,3.4,0.4,6.3)||(!window.BLS_FARM&&R(2.9,5.4,12.0,16.2))) return false;
+    var LS=null; try{ LS=(BLS.Scene.statics||[]).filter(function(q){ return q.k==='loft'; })[0]; }catch(e){}
+    if(window.BLS_FARM&&self==='s_loft'){ if(x<-0.6||x>14.5||y<-1.6||y>17.7) return false; }
+    if(LS&&self!=='s_loft'){ if(R(LS.x-2.05,LS.x+1.15,LS.y-2.9,LS.y+2.9)) return false; } else if(!LS&&R(0,3.4,0.4,6.3)) return false;
+    if(!window.BLS_FARM&&R(2.9,5.4,12.0,16.2)) return false;
     var ts=targets(); for(var i=0;i<ts.length;i++){ if(ts[i].id===self) continue; var q=ts[i]; var lim=(q.stat?q.r*0.8:q.decor?Math.min(q.r,0.7):q.r)+Math.min(r,0.7)-0.15; if(Math.hypot(q.x-x,q.y-y)<Math.max(0.4,lim)) return false; }
     return true;
   }
