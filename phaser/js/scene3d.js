@@ -92,7 +92,7 @@
     // vine on the roof edge
     for(var v=0;v<10;v++){ sph(0.2+rnd()*0.12,0.14,0.18,v%2?'#34b83a':'#46d04e',0.7+v*0.45,2.68,3.0+rnd()*0.1,world,false); }
     // water tank (grey drum on a stand) + planters, as in the 2D yard
-    stat('tank','تانك المية',9.0,1.6,1.35,3.6,function(){ G3(BLS_GPT.tank(),9.0,1.6,2.0);});
+    stat('tank','تانك المية',9.0,1.6,1.2,3.2,function(){ G3(BLS_GPT.tank(),9.0,1.6,1.7);});
     // planter bed, right front
     if(!window.BLS_FARM)     [0,1,2].forEach(function(n){ var cx=9.4+n*2.6; stat('planter'+n,'حوض زرع '+(n+1),cx,10.9,1.1,1.0,function(){ box(2.5,0.35,1.3,'#9d6a3c',cx,0.18,10.9); box(2.3,0.05,0.95,'#5a3a22',cx,0.37,10.9,world,false); for(var b=0;b<5;b+=2){ var bx=cx-1.0+b*0.5, bc=['#34b83a','#46d04e','#2a9a32'][b%3]; var pb=BLS_GPT.bush(); pb.scale.set(1.5+hash(b+n)*0.3,1.3+hash(b+n*3)*0.5,1.5); pb.rotation.y=b*1.3+n; pb.position.set(bx,0.36,10.9+(b%2?0.18:-0.12)); world.add(pb); if(b%2===0) sph(0.07,0.07,0.07,['#ff6a6a','#ffd45e','#fff','#ff9a3d'][(b+n)%4],bx+0.1,0.82+hash(b+9)*0.1,10.95+(b%2?0.3:-0.05),world,false); } }); });
 
